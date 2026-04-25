@@ -2,3 +2,96 @@
 ; Auto-generated entries from invoice processing appear below.
 ; Manual entries are also welcome.
 
+2026-04-04 * "Restaurant Depot" | "Invoice RD-SF048-771204"
+    ; Pickup Apr 4, Branch SF-048 — sugar, flour, syrups, sauces, tea, honey, gloves, cups, straws
+    expenses:cogs:food                       $595.00
+    expenses:cogs:packaging                  $346.00
+    liabilities:accounts-payable            $-941.00
+
+2026-04-05 * "PG&E" | "Invoice PGE-3389-04-2026"
+    ; Service Mar 4 – Apr 3, 2026. Electric 2,840 kWh + Gas 122 therms
+    expenses:utilities:electric              $871.88
+    expenses:utilities:gas                   $225.70
+    expenses:bank:fees                        $11.11
+    liabilities:accounts-payable           $-1108.69
+
+2026-04-06 * "Verizon Business" | "Invoice VZB-9971-04-2026"
+    ; Apr 6 – May 5. Fios 940/940, 2 voice lines, 1 mobile, router lease
+    expenses:utilities:internet              $359.99
+    expenses:bank:fees                        $32.40
+    liabilities:accounts-payable            $-392.39
+
+2026-04-07 * "US Foods" | "Invoice USF-INV-2026-409217"
+    ; Weekly broadline delivery Apr 1–7. Dairy, eggs, deli, produce, baked goods
+    expenses:cogs:food                      $1310.10
+    expenses:cogs:food:fuel-surcharge         $12.50
+    liabilities:accounts-payable           $-1322.60
+
+2026-04-09 * "La Colombe" | "Invoice LC-W-2026-08841"
+    ; Wholesale: 16x Corsica 5lb, 8x Nizza 5lb, 6x Cold Brew, 4x Draft Latte Vanilla
+    expenses:cogs:beverage                  $2348.00
+    expenses:cogs:beverage:freight            $35.00
+    liabilities:accounts-payable           $-2383.00
+
+2026-04-11 * "Ecolab" | "Invoice ECL-INV-552310-04"
+    ; Warewash service Apr 10. Detergent, rinse, sanitizer, dispenser lease, quarterly PMV
+    expenses:supplies:cleaning              $1021.00
+    expenses:supplies:cleaning:tax            $89.34
+    liabilities:accounts-payable           $-1110.34
+
+2026-04-13 * "Eco-Products" | "Invoice ECP-INV-2026-114488"
+    ; Compostable cups, lids, bowls, cutlery kits. SF DPW compliant
+    expenses:cogs:packaging                 $1372.00
+    expenses:cogs:packaging:freight           $48.00
+    liabilities:accounts-payable           $-1420.00
+
+2026-04-16 * "Oatly" | "Invoice OAT-FS-2026-22189"
+    ; 8x Barista Edition, 2x Full Fat, 1x Low-Fat oat milk + refrigerated freight
+    expenses:cogs:beverage                   $558.00
+    expenses:cogs:beverage:freight            $38.00
+    liabilities:accounts-payable            $-596.00
+
+2026-04-18 * "Restaurant Depot" | "Invoice RD-SF048-774981"
+    ; Pickup Apr 18. Cleaning supplies, paper goods, baking supplies, packaging
+    expenses:supplies:cleaning               $154.00
+    expenses:cogs:food                       $186.00
+    expenses:supplies:office                 $206.00
+    expenses:cogs:packaging                   $76.00
+    liabilities:accounts-payable            $-622.00
+
+2026-04-21 * "US Foods" | "Invoice USF-INV-2026-411884"
+    ; Weekly broadline delivery Apr 15–21. Dairy, bacon, produce, berries, granola, yogurt
+    expenses:cogs:food                      $1510.00
+    expenses:cogs:food:fuel-surcharge         $12.50
+    liabilities:accounts-payable           $-1522.50
+
+2026-04-23 * "La Colombe" | "Invoice LC-W-2026-09124"
+    ; Wholesale: 12x Corsica, 8x Monaco, 4x Swiss Water Decaf + freight
+    expenses:cogs:beverage                  $1960.00
+    expenses:cogs:beverage:freight            $35.00
+    liabilities:accounts-payable           $-1995.00
+
+2026-04-28 * "DoorDash" | "Invoice DD-MERCH-2026W17"
+    ; Week 17 statement (Apr 14–27). Gross $4,820, fees $1,091.98, net payout $3,728.02
+    expenses:delivery:platforms             $1091.98
+    liabilities:accounts-payable           $-1091.98
+
+2026-04-28 * "Uber Eats" | "Invoice UE-PORTIER-04-W17"
+    ; Week 17 statement (Apr 14–27). Gross $3,210, fees $1,012.85, net payout $2,197.15
+    expenses:delivery:platforms             $1012.85
+    liabilities:accounts-payable           $-1012.85
+
+2026-04-30 * "Google Ads" | "Invoice GADS-7741-AC-002918"
+    ; Apr 2026. Search + Performance Max campaigns. 1,847 clicks, 96 conversions
+    expenses:marketing:advertising           $615.62
+    liabilities:accounts-payable            $-615.62
+
+2026-04-30 * "Meta" | "Invoice META-INV-AC-7820041"
+    ; Apr 2026. Spring Latte Launch (IG) + Bookclub Boost (FB). 187K impressions
+    expenses:marketing:advertising           $599.30
+    liabilities:accounts-payable            $-599.30
+
+2026-04-01 * "Gusto" | "Invoice GUSTO-INV-04-2026-7782041"
+    ; Apr 2026 subscription. Plus plan base + 6 employees @ $12/ea
+    expenses:payroll:wages                   $152.00
+    liabilities:accounts-payable            $-152.00
