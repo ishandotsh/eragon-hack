@@ -1,0 +1,11 @@
+; BrewBooks — Cafe Accounting Journal
+; Accrual basis, USD
+; https://hledger.org
+;
+; This is the root file. Run all hledger commands against this:
+;   hledger -f brewbooks.hledger bal
+;   hledger -f brewbooks.hledger is
+;   hledger -f brewbooks.hledger check
+
+include accounts.hledger
+include 2026.hledger

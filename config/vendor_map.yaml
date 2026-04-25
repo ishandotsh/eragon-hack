@@ -1,0 +1,82 @@
+# BrewBooks — Vendor to Account Mapping
+# Used by the cron job agent to auto-categorize invoices.
+# Case-insensitive partial matching is applied by the agent.
+
+vendors:
+  # --- Food & Beverage Suppliers ---
+  "Sysco": "expenses:cogs:food"
+  "US Foods": "expenses:cogs:food"
+  "Restaurant Depot": "expenses:cogs:food"
+  "Performance Food": "expenses:cogs:food"
+  "Counter Culture Coffee": "expenses:cogs:beverage"
+  "Intelligentsia": "expenses:cogs:beverage"
+  "Stumptown": "expenses:cogs:beverage"
+  "La Colombe": "expenses:cogs:beverage"
+  "Oatly": "expenses:cogs:beverage"
+  "Clover Sonoma": "expenses:cogs:beverage"
+
+  # --- Packaging ---
+  "WebstaurantStore": "expenses:cogs:packaging"
+  "Eco-Products": "expenses:cogs:packaging"
+  "World Centric": "expenses:cogs:packaging"
+
+  # --- Utilities ---
+  "PG&E": "expenses:utilities:electric"
+  "Pacific Gas": "expenses:utilities:electric"
+  "ConEdison": "expenses:utilities:electric"
+  "Duke Energy": "expenses:utilities:electric"
+  "Comcast": "expenses:utilities:internet"
+  "AT&T": "expenses:utilities:internet"
+  "Verizon": "expenses:utilities:internet"
+  "Spectrum": "expenses:utilities:internet"
+  "Republic Services": "expenses:utilities:trash"
+  "Waste Management": "expenses:utilities:trash"
+
+  # --- Equipment ---
+  "La Marzocco": "expenses:equipment:purchase"
+  "Bunn": "expenses:equipment:purchase"
+  "Vitamix": "expenses:equipment:purchase"
+  "True Refrigeration": "expenses:equipment:purchase"
+
+  # --- Payroll ---
+  "Gusto": "expenses:payroll:wages"
+  "ADP": "expenses:payroll:wages"
+  "Paychex": "expenses:payroll:wages"
+
+  # --- Software / POS ---
+  "Square": "expenses:supplies:pos"
+  "Toast": "expenses:supplies:pos"
+  "Clover": "expenses:supplies:pos"
+  "Lightspeed": "expenses:supplies:pos"
+
+  # --- Insurance ---
+  "State Farm": "expenses:insurance:general"
+  "Hartford": "expenses:insurance:general"
+  "Next Insurance": "expenses:insurance:general"
+
+  # --- Delivery Platforms ---
+  "DoorDash": "expenses:delivery:platforms"
+  "UberEats": "expenses:delivery:platforms"
+  "Uber Eats": "expenses:delivery:platforms"
+  "Grubhub": "expenses:delivery:platforms"
+
+  # --- Marketing ---
+  "Meta": "expenses:marketing:advertising"
+  "Facebook": "expenses:marketing:advertising"
+  "Google Ads": "expenses:marketing:advertising"
+  "Yelp": "expenses:marketing:advertising"
+  "Canva": "expenses:marketing:design"
+
+  # --- Professional ---
+  "QuickBooks": "expenses:professional:accounting"
+  "Intuit": "expenses:professional:accounting"
+
+  # --- Cleaning ---
+  "Ecolab": "expenses:supplies:cleaning"
+  "Cintas": "expenses:supplies:cleaning"
+
+# Fallback when vendor not recognized
+default_account: "expenses:miscellaneous"
+
+# Counterparty account for unpaid invoices (accrual basis)
+payable_account: "liabilities:accounts-payable"

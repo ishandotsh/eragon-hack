@@ -1,0 +1,14 @@
+# BrewBooks — Settings
+# Used by the inbox check script and cron job agent.
+
+inbox_id: "hermes-ishan@agentmail.to"
+api_key_path: "~/.config/agentmail/api_key"
+
+# Paths relative to project root (accounting/brewbooks/)
+journal_file: "2026.hledger"
+main_journal: "brewbooks.hledger"
+invoice_dir: "invoices"
+processed_file: "data/processed_messages.json"
+
+currency: "USD"
+accounting_method: "accrual"

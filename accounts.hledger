@@ -1,0 +1,118 @@
+; BrewBooks — Chart of Accounts
+; Cafe business, accrual basis, USD
+;
+; Convention: lowercase, colons as separators
+; See docs/plan.md for descriptions of each account.
+
+; ============================================================
+; ASSETS
+; ============================================================
+
+account assets:bank:checking
+account assets:bank:savings
+account assets:cash:register
+account assets:cash:tips
+account assets:accounts-receivable
+account assets:inventory:food
+account assets:inventory:beverage
+account assets:inventory:supplies
+account assets:prepaid:rent
+account assets:prepaid:insurance
+
+; ============================================================
+; LIABILITIES
+; ============================================================
+
+account liabilities:accounts-payable
+account liabilities:credit-card:business
+account liabilities:sales-tax-payable
+account liabilities:payroll:wages-payable
+account liabilities:payroll:taxes-payable
+account liabilities:loan:equipment
+account liabilities:loan:business
+
+; ============================================================
+; EQUITY
+; ============================================================
+
+account equity:owner-investment
+account equity:owner-draws
+account equity:retained-earnings
+account equity:opening-balances
+
+; ============================================================
+; REVENUE
+; ============================================================
+
+account revenue:sales:food
+account revenue:sales:beverage
+account revenue:sales:merchandise
+account revenue:sales:catering
+account revenue:other:tips
+account revenue:other:interest
+
+; ============================================================
+; EXPENSES — COST OF GOODS SOLD
+; ============================================================
+
+account expenses:cogs:food
+account expenses:cogs:beverage
+account expenses:cogs:packaging
+
+; ============================================================
+; EXPENSES — OPERATING
+; ============================================================
+
+; Payroll
+account expenses:payroll:wages
+account expenses:payroll:taxes
+account expenses:payroll:benefits
+
+; Occupancy
+account expenses:rent
+account expenses:utilities:electric
+account expenses:utilities:gas
+account expenses:utilities:water
+account expenses:utilities:internet
+account expenses:utilities:trash
+
+; Equipment
+account expenses:equipment:purchase
+account expenses:equipment:maintenance
+account expenses:equipment:smallwares
+account expenses:equipment:lease
+
+; Supplies
+account expenses:supplies:cleaning
+account expenses:supplies:office
+account expenses:supplies:pos
+
+; Marketing
+account expenses:marketing:advertising
+account expenses:marketing:promotions
+account expenses:marketing:design
+
+; Insurance
+account expenses:insurance:general
+account expenses:insurance:property
+account expenses:insurance:workers-comp
+
+; Professional services
+account expenses:professional:accounting
+account expenses:professional:legal
+account expenses:professional:consulting
+
+; Licenses & permits
+account expenses:licenses:business
+account expenses:licenses:food-permit
+account expenses:licenses:liquor
+
+; Delivery
+account expenses:delivery:platforms
+account expenses:delivery:supplies
+
+; Financial
+account expenses:bank:fees
+account expenses:bank:interest
+account expenses:depreciation
+account expenses:miscellaneous
