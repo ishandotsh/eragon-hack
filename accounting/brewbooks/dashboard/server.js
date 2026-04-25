@@ -251,7 +251,7 @@ app.post('/api/check-invoices', async (req, res) => {
     const agentMailKey = fs.readFileSync(
       path.join(process.env.HOME, '.config', 'agentmail', 'api_key'), 'utf8'
     ).trim();
-    const inbox = 'hermes-ishan@agentmail.to';
+    const inbox = 'YOUREMAILHERE';
 
     let processed = 0;
     const processedFile = path.join(PROJECT_ROOT, 'data', 'processed_messages.json');

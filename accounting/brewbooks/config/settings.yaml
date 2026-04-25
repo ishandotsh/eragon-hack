@@ -1,7 +1,7 @@
 # BrewBooks — Settings
 # Used by the inbox check script and cron job agent.
 
-inbox_id: "hermes-ishan@agentmail.to"
+inbox_id: "YOUREMAILHERE"
 api_key_path: "~/.config/agentmail/api_key"
 
 # Paths relative to project root (accounting/brewbooks/)

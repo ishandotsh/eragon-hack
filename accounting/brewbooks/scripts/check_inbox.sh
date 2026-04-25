@@ -12,7 +12,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 
 API_KEY=$(cat ~/.config/agentmail/api_key)
-INBOX_ID="hermes-ishan@agentmail.to"
+INBOX_ID="YOUREMAILHERE"
 PROCESSED_FILE="$PROJECT_DIR/data/processed_messages.json"
 
 # Ensure processed file exists
