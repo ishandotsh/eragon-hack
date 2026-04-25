@@ -194,7 +194,6 @@ app.post('/api/chat', async (req, res) => {
 // Check for invoices endpoint — runs the full email→hledger pipeline
 app.post('/api/check-invoices', async (req, res) => {
   const { execSync, spawn } = require('child_process');
-  const yaml = require('yaml') || null; // optional
 
   res.writeHead(200, {
     'Content-Type': 'text/event-stream',
@@ -260,12 +259,23 @@ app.post('/api/check-invoices', async (req, res) => {
 
     for (let i = 0; i < newMessages.length; i++) {
       const msg = newMessages[i];
-      const vendor = msg.subject.includes('from ') 
-        ? msg.subject.split('from ').pop().split(' —')[0].trim() 
-        : 'Unknown';
-      const invoiceNum = msg.subject.includes('Invoice ')
-        ? msg.subject.split('Invoice ').pop().split(' from')[0].trim()
-        : 'Unknown';
+      const vendor = (() => {
+        const subj = msg.subject || '';
+        // Format: "Invoice XXX from Vendor — BrewBooks"
+        if (subj.includes('from ')) return subj.split('from ').pop().split(' —')[0].trim();
+        // Format: "Invoice XXX — Vendor (Month Year)"
+        const dashMatch = subj.match(/—\s*(.+?)(?:\s*\(|$)/);
+        if (dashMatch) return dashMatch[1].trim();
+        return 'Unknown';
+      })();
+      const invoiceNum = (() => {
+        const subj = msg.subject || '';
+        if (subj.includes('Invoice ')) {
+          const after = subj.split('Invoice ').pop();
+          return after.split(/\s+(?:from|—)/)[0].trim();
+        }
+        return 'Unknown';
+      })();
 
       send('status', { message: `Processing ${vendor} (${i+1}/${newMessages.length})…` });
 
@@ -370,20 +380,27 @@ ${pdfText || body}`;
         entry = entry.replace(/^```[a-z]*\n?/gm, '').replace(/\n?```$/gm, '').trim();
 
         if (entry && entry.match(/^\d{4}-\d{2}-\d{2}/)) {
-          // Append to journal
+          // Dedup check — skip if this transaction header already exists in journal
           const journalPath = path.join(PROJECT_ROOT, '2026.hledger');
-          fs.appendFileSync(journalPath, '\n' + entry + '\n');
+          const existingJournal = fs.readFileSync(journalPath, 'utf8');
+          const entryHeader = entry.split('\n')[0].trim();
+          if (existingJournal.includes(entryHeader)) {
+            console.log(`Skipping duplicate: ${entryHeader}`);
+          } else {
+            // Append to journal
+            fs.appendFileSync(journalPath, '\n' + entry + '\n');
 
-          // Validate
-          try {
-            execSync(`hledger -f "${JOURNAL}" bal > /dev/null 2>&1`, { timeout: 5000 });
-            processed++;
-          } catch(e) {
-            // Validation failed — remove the bad entry
-            const journal = fs.readFileSync(journalPath, 'utf8');
-            const fixed = journal.slice(0, journal.lastIndexOf('\n' + entry));
-            fs.writeFileSync(journalPath, fixed);
-            console.error(`Validation failed for ${vendor}, entry rolled back`);
+            // Validate
+            try {
+              execSync(`hledger -f "${JOURNAL}" bal > /dev/null 2>&1`, { timeout: 5000 });
+              processed++;
+            } catch(e) {
+              // Validation failed — remove the bad entry
+              const journal = fs.readFileSync(journalPath, 'utf8');
+              const fixed = journal.slice(0, journal.lastIndexOf('\n' + entry));
+              fs.writeFileSync(journalPath, fixed);
+              console.error(`Validation failed for ${vendor}, entry rolled back`);
+            }
           }
         }
       } catch(e) {

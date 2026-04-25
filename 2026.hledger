@@ -95,3 +95,101 @@
     ; Apr 2026 subscription. Plus plan base + 6 employees @ $12/ea
     expenses:payroll:wages                   $152.00
     liabilities:accounts-payable            $-152.00
+
+2026-03-16 * "Eco-Products" | "Invoice #ECP-INV-2026-113221"
+    ; Compostable foodservice packaging - cups, lids, napkins, cutlery
+    expenses:cogs:packaging                     $1,166.00
+    expenses:delivery:freight                      $48.00
+    liabilities:accounts-payable              -$1,214.00
+
+2026-03-19 * "Oatly North America, LLC" | "Invoice #OAT-FS-2026-21794"
+    ; Oat milk order: 7 cases Barista Edition + 2 cases Full Fat
+    expenses:cogs:beverage                $460.00
+    expenses:delivery:freight             $38.00
+    liabilities:accounts-payable         -$498.00
+
+2026-03-01 * "Gusto, Inc." | "Invoice #GUSTO-INV-03-2026-7782041"
+    ; Payroll service for March 2026: base subscription + 5 employee fees
+    expenses:payroll:wages                      $140.00
+    liabilities:accounts-payable               -$140.00
+
+2026-03-24 * "Uber Eats" | "Invoice #UE-PORTIER-03-W12"
+    ; Uber Eats marketplace and delivery service fees for Mar 10-23, 2026
+    expenses:delivery:platforms                    $813.75
+    liabilities:accounts-payable                  -$813.75
+
+2026-03-24 * "DoorDash" | "Invoice #DD-MERCH-2026W12"
+    ; DoorDash marketplace commission, marketing, and payment processing fees for week 12 (Mar 10-23)
+    expenses:delivery:platforms                     $846.99
+    liabilities:accounts-payable                   -$846.99
+
+2026-03-31 * "Google LLC" | "Invoice #GADS-7741-AC-002901"
+    ; Google Ads advertising campaigns for coffee shop - Search and Performance Max campaigns
+    expenses:marketing:advertising               $554.45
+    liabilities:accounts-payable               -$554.45
+
+2026-03-31 * "Meta Platforms, Inc." | "Invoice #META-INV-AC-7775118"
+    ; Facebook & Instagram advertising campaigns - Winter Warmers and Bookclub Boost
+    expenses:marketing:advertising                   $510.60
+    liabilities:accounts-payable                    -$510.60
+
+2026-03-06 * "Verizon Business" | "Invoice #VZB-9971-03-2026"
+    ; Business internet, voice lines, mobile service, and router lease for March 6 - April 5, 2026
+    expenses:utilities:internet                           $392.39
+    liabilities:accounts-payable                         -$392.39
+
+2026-03-14 * "Ecolab Inc." | "Invoice #ECL-INV-552310-03"
+    ; Cleaning supplies: detergent, rinse aid, sanitizer, and dispenser lease
+    expenses:supplies:cleaning                           $630.00
+    expenses:taxes:sales                                  $55.12
+    liabilities:accounts-payable                        -$685.12
+
+2026-03-05 * "Pacific Gas and Electric Company" | "Invoice #PGE-3389-03-2026"
+    ; Electric and natural gas service for Feb 4 - Mar 3, 2026 (28 days) - 3,120 kWh electricity, 148 therms gas
+    expenses:utilities:electric                           $1,243.84
+    liabilities:accounts-payable                         $-1,243.84
+
+2026-03-26 * "La Colombe Coffee" | "Invoice #LC-W-2026-08812"
+    ; Wholesale coffee order: Corsica espresso blend, Monaco blend, Swiss Water decaf, and draft latte vanilla
+    expenses:cogs:beverage                   $1,930.00
+    expenses:delivery:freight                   $35.00
+    liabilities:accounts-payable            $-1,965.00
+
+2026-03-12 * "La Colombe Coffee Roasters" | "Invoice #LC-W-2026-08544"
+    ; Corsica espresso blend, Nizza blend whole bean coffee, and cold brew cans
+    expenses:cogs:beverage                           $1,936.00
+    expenses:delivery:shipping                          $35.00
+    liabilities:accounts-payable                    $-1,971.00
+
+2026-03-21 * "Restaurant Depot" | "Invoice #RD-SF048-771544"
+    ; Cleaning supplies, paper products, baking ingredients, and packaging containers
+    expenses:supplies:cleaning                     $176.00
+    expenses:cogs:food                             $172.00
+    expenses:cogs:packaging                        $118.00
+    expenses:supplies:general                      $130.00
+    liabilities:accounts-payable                  -$596.00
+
+2026-03-17 * "US Foods, Inc." | "Invoice #USF-INV-2026-407611"
+    ; Dairy, eggs, produce, and food supplies for coffee shop
+    expenses:cogs:food                           $1,206.80
+    expenses:delivery:platforms                     $13.20
+    liabilities:accounts-payable                $-1,220.00
+
+2026-03-03 * "US Foods" | "Invoice #USF-INV-2026-405128"
+    ; Dairy products, deli meats, produce, and bakery items for cafe operations
+    expenses:cogs:food                           $1147.60
+    expenses:delivery:fuel-surcharge              $13.20
+    liabilities:accounts-payable                -$1160.80
+
+2026-03-07 * "Restaurant Depot" | "Invoice #RD-SF048-768912"
+    ; Baking supplies, beverage syrups/sauces, tea, and packaging materials for coffee shop
+    expenses:cogs:food                           $277.50
+    expenses:cogs:beverage                       $362.00
+    expenses:cogs:packaging                      $384.00
+    liabilities:accounts-payable                -$1,023.50
+
+2026-03-17 * "US Foods" | "Invoice #USF-INV-2026-407611"
+    ; Dairy products, eggs, produce, and food supplies for cafe operations
+    expenses:cogs:food                           $1206.80
+    expenses:delivery:fuel-surcharge              $13.20
+    liabilities:accounts-payable                -$1220.00
