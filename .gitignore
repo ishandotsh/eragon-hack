@@ -1,13 +1,21 @@
-# Secrets
+# Secrets & credentials
 .env
 *.key
+*.pem
 
 # OS
 .DS_Store
 Thumbs.db
 
-# Editor
+# Editors
 *.swp
 *~
 .vscode/
 .idea/
+
+# Node
+node_modules/
+
+# Temp files
+/tmp/
+*.tmp
