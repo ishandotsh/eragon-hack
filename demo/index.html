@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BrewBooks — Agentic Plain Text Accounting</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a28;
+    --border: #2a2a3a;
+    --text: #e8e8f0;
+    --text-dim: #8888aa;
+    --green: #00e88f;
+    --green-dim: #00a868;
+    --amber: #ffb830;
+    --teal: #00d4ff;
+    --purple: #a855f7;
+    --red: #ff4466;
+    --pink: #ff6b9d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow: hidden;
+  }
+
+  .deck {
+    width: 100%; height: 100%;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 80px;
+    opacity: 0;
+    transform: translateX(60px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .slide.exit {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  /* Navigation */
+  .nav {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 100;
+  }
+  .nav-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .nav-dot.active {
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green);
+    width: 30px;
+    border-radius: 5px;
+  }
+
+  .slide-num {
+    position: fixed;
+    bottom: 32px;
+    right: 40px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+    z-index: 100;
+  }
+
+  /* Arrows */
+  .arrow {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 100;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .arrow:hover { background: var(--green); color: var(--bg); border-color: var(--green); }
+  .arrow.left { left: 20px; }
+  .arrow.right { right: 20px; }
+
+  /* ─── Typography ─── */
+  h1 { font-size: 4rem; font-weight: 900; line-height: 1.05; letter-spacing: -2px; }
+  h2 { font-size: 2.8rem; font-weight: 800; line-height: 1.1; letter-spacing: -1px; }
+  h3 { font-size: 1.6rem; font-weight: 600; color: var(--text-dim); margin-bottom: 12px; }
+  p, li { font-size: 1.25rem; line-height: 1.6; color: var(--text-dim); }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .green { color: var(--green); }
+  .amber { color: var(--amber); }
+  .teal { color: var(--teal); }
+  .purple { color: var(--purple); }
+  .pink { color: var(--pink); }
+  .red { color: var(--red); }
+  .dim { color: var(--text-dim); }
+  .bold { font-weight: 700; }
+  .big { font-size: 5rem; }
+  .huge { font-size: 7rem; }
+
+  .tag {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .tag-green { background: rgba(0,232,143,0.12); color: var(--green); border: 1px solid rgba(0,232,143,0.25); }
+  .tag-amber { background: rgba(255,184,48,0.12); color: var(--amber); border: 1px solid rgba(255,184,48,0.25); }
+  .tag-teal { background: rgba(0,212,255,0.12); color: var(--teal); border: 1px solid rgba(0,212,255,0.25); }
+  .tag-purple { background: rgba(168,85,247,0.12); color: var(--purple); border: 1px solid rgba(168,85,247,0.25); }
+
+  /* ─── Layout helpers ─── */
+  .center { text-align: center; }
+  .left { text-align: left; }
+  .gap-sm { gap: 12px; }
+  .gap-md { gap: 24px; }
+  .gap-lg { gap: 40px; }
+  .mt-sm { margin-top: 12px; }
+  .mt-md { margin-top: 24px; }
+  .mt-lg { margin-top: 48px; }
+  .flex-col { display: flex; flex-direction: column; }
+  .flex-row { display: flex; flex-direction: row; }
+  .w-full { width: 100%; max-width: 1200px; }
+
+  /* ─── Components ─── */
+  .code-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--text);
+    text-align: left;
+    overflow-x: auto;
+    white-space: pre;
+    max-width: 900px;
+    width: 100%;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    text-align: left;
+    transition: all 0.3s;
+  }
+  .card:hover { border-color: var(--green); transform: translateY(-2px); }
+
+  .card-grid {
+    display: grid;
+    gap: 20px;
+    width: 100%;
+    max-width: 1100px;
+  }
+  .card-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .card-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card-grid.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .card-icon {
+    font-size: 2.2rem;
+    margin-bottom: 14px;
+  }
+  .card h4 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .card p {
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .flow-arrow {
+    font-size: 2rem;
+    color: var(--green);
+    margin: 0 8px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .pipeline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pipeline-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 24px;
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+    min-width: 130px;
+  }
+  .pipeline-step .icon { font-size: 1.8rem; margin-bottom: 6px; }
+
+  .stat-row {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat-value {
+    font-size: 3.5rem;
+    font-weight: 900;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .stat-label {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  /* Glow effects */
+  .glow-green { text-shadow: 0 0 40px rgba(0,232,143,0.3); }
+  .glow-amber { text-shadow: 0 0 40px rgba(255,184,48,0.3); }
+  .glow-teal { text-shadow: 0 0 40px rgba(0,212,255,0.3); }
+
+  /* Background decorations */
+  .bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(42,42,58,0.3) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42,42,58,0.3) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  .bg-radial {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.15;
+    pointer-events: none;
+  }
+
+  /* Vendor logos strip */
+  .vendor-strip {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 900px;
+  }
+  .vendor-tag {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  /* Animated terminal cursor */
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.2em;
+    background: var(--green);
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+    margin-left: 2px;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Comparison table */
+  .compare-table {
+    width: 100%;
+    max-width: 900px;
+    border-collapse: collapse;
+  }
+  .compare-table th, .compare-table td {
+    padding: 14px 20px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 1rem;
+  }
+  .compare-table th {
+    color: var(--text-dim);
+    font-weight: 500;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .compare-table td:first-child { font-weight: 600; }
+
+  .check { color: var(--green); font-weight: 700; }
+  .cross { color: var(--red); font-weight: 700; }
+
+  /* Animated bg lines for title */
+  .bg-lines {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .bg-lines span {
+    position: absolute;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: rgba(0,232,143,0.06);
+    white-space: nowrap;
+    animation: scroll-line 30s linear infinite;
+  }
+  @keyframes scroll-line {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100vw); }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- ═══ SLIDE 0: TITLE ═══ -->
+  <div class="slide active" data-slide="0">
+    <div class="bg-grid"></div>
+    <div class="bg-radial" style="background: var(--green); top: -200px; right: -200px;"></div>
+    <div class="bg-radial" style="background: var(--teal); bottom: -200px; left: -200px;"></div>
+    <div class="bg-lines" id="bgLines"></div>
+
+    <div class="flex-col gap-md center" style="z-index: 1;">
+      <span class="tag tag-green">Open Source · Local-First · AI-Powered</span>
+      <h1 style="font-size: 5.5rem; letter-spacing: -3px;">
+        <span class="green glow-green">Brew</span>Books
+      </h1>
+      <p style="font-size: 1.5rem; color: var(--text); max-width: 700px; font-weight: 300;">
+        Your AI agent gets an email. Invoices roll in.<br>
+        Plain text accounting happens <span class="green bold">automatically</span>.
+      </p>
+      <div class="mt-md" style="font-family: 'JetBrains Mono'; font-size: 0.95rem; color: var(--text-dim);">
+        email → agent → hledger → verified<span class="cursor"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 1: THE PROBLEM ═══ -->
+  <div class="slide" data-slide="1">
+    <div class="bg-grid"></div>
+    <div class="flex-col gap-lg center w-full">
+      <div>
+        <span class="tag tag-amber">The Problem</span>
+        <h2 class="mt-sm">Small biz accounting is <span class="red">broken</span></h2>
+        <p class="mt-sm" style="max-width: 600px; margin: 12px auto 0;">You started a café, not an accounting firm.</p>
+      </div>
+
+      <div class="card-grid cols-3">
+        <div class="card">
+          <div class="card-icon">📧</div>
+          <h4>Invoices everywhere</h4>
+          <p>30+ vendor invoices a month — buried in email, PDFs, portals. Each one needs to be categorized and recorded.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💸</div>
+          <h4>Expensive SaaS</h4>
+          <p>QuickBooks, Xero, FreshBooks — $30-80/mo for software that still needs manual data entry.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔒</div>
+          <h4>Your data, their cloud</h4>
+          <p>Vendor lock-in, opaque formats, subscription hostage. Cancel and lose access to your own books.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 2: THE SOLUTION ═══ -->
+  <div class="slide" data-slide="2">
+    <div class="bg-grid"></div>
+    <div class="bg-radial" style="background: var(--green); top: 50%; left: 50%; transform: translate(-50%, -50%);"></div>
+    <div class="flex-col gap-lg center" style="z-index:1;">
+      <div>
+        <span class="tag tag-green">The Solution</span>
+        <h2 class="mt-sm">An AI agent that does<br>your <span class="green glow-green">bookkeeping</span></h2>
+      </div>
+
+      <div class="pipeline mt-md">
+        <div class="pipeline-step">
+          <div class="icon">📬</div>
+          Agent Email
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="pipeline-step">
+          <div class="icon">🤖</div>
+          AI Processing
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="pipeline-step">
+          <div class="icon">📊</div>
+          hledger Journal
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="pipeline-step">
+          <div class="icon">✅</div>
+          Verified Books
+        </div>
+      </div>
+
+      <p class="mt-md" style="max-width: 650px; font-size: 1.15rem;">
+        Forward your invoices to a dedicated email. An AI agent periodically checks the inbox,
+        extracts data from PDFs, categorizes expenses, and writes <span class="mono green">hledger</span> journal entries.
+        <span class="bold" style="color: var(--text);">Everything stays on your machine.</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 3: STEP 1 — EMAIL ═══ -->
+  <div class="slide" data-slide="3">
+    <div class="bg-grid"></div>
+    <div class="flex-col gap-lg center w-full">
+      <div>
+        <span class="tag tag-teal">Step 1</span>
+        <h2 class="mt-sm">Agent gets an <span class="teal glow-teal">email</span></h2>
+        <p class="mt-sm" style="max-width: 550px; margin: 0 auto;">A dedicated inbox via AgentMail — purpose-built for AI agents to send and receive email.</p>
+      </div>
+
+      <div class="code-block" style="max-width: 700px;">
+<span class="dim"># config/settings.yaml</span>
+<span class="purple">inbox_id</span>: <span class="green">"hermes-ishan@agentmail.to"</span>
+<span class="purple">journal_file</span>: <span class="green">"2026.hledger"</span>
+<span class="purple">accounting_method</span>: <span class="green">"accrual"</span>
+<span class="purple">currency</span>: <span class="green">"USD"</span>
+
+<span class="dim"># Vendors forward invoices here ↑</span>
+<span class="dim"># Auto-forwarding rules work great too</span></div>
+
+      <p style="font-size: 1rem;">
+        <span class="teal bold">→</span> Set up auto-forwarding from your business email<br>
+        <span class="teal bold">→</span> Or give vendors the address directly
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 4: STEP 2 — CRON ═══ -->
+  <div class="slide" data-slide="4">
+    <div class="bg-grid"></div>
+    <div class="flex-col gap-lg center w-full">
+      <div>
+        <span class="tag tag-purple">Step 2</span>
+        <h2 class="mt-sm">Agent checks in<br><span class="purple">every 15 minutes</span></h2>
+      </div>
+
+      <div class="flex-row gap-md" style="max-width: 1000px; width: 100%;">
+        <div class="card" style="flex: 1;">
+          <h4 class="purple">📡 Inbox Check Script</h4>
+          <div class="code-block" style="font-size: 0.8rem; margin-top: 12px; padding: 16px;">
+<span class="dim"># scripts/check_inbox.sh</span>
+curl -s -H "Authorization: Bearer $KEY" \
+  "$API/inboxes/$INBOX/messages?limit=20"
+  | node -e '
+    <span class="dim">// Filter out already-processed messages</span>
+    const processed = require("./processed.json")
+    const msgs = JSON.parse(input)
+    console.log(msgs.filter(
+      m => !processed.includes(m.message_id)
+    ))
+  '</div>
+        </div>
+        <div class="card" style="flex: 1;">
+          <h4 class="purple">⏰ Hermes Cron Job</h4>
+          <p class="mt-sm">A Hermes agent runs on a schedule with a pre-check script.</p>
+          <p class="mt-sm" style="font-size: 0.9rem;">
+            <span class="green">✓</span> Script checks for new emails<br>
+            <span class="green">✓</span> No new mail → agent sleeps<br>
+            <span class="green">✓</span> New invoices → agent wakes up<br>
+            <span class="green">✓</span> Zero cost when idle
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 5: STEP 3 — PROCESSING ═══ -->
+  <div class="slide" data-slide="5">
+    <div class="bg-grid"></div>
+    <div class="flex-col gap-lg center w-full">
+      <div>
+        <span class="tag tag-green">Step 3</span>
+        <h2 class="mt-sm">Agent <span class="green glow-green">processes</span> invoices</h2>
+      </div>
+
+      <div class="card-grid cols-4">
+        <div class="card" style="border-color: rgba(0,232,143,0.2);">
+          <div class="card-icon">📄</div>
+          <h4>Download PDF</h4>
+          <p>Fetches attachments from the email via AgentMail API</p>
+        </div>
+        <div class="card" style="border-color: rgba(0,212,255,0.2);">
+          <div class="card-icon">👁️</div>
+          <h4>Extract Text</h4>
+          <p>PyMuPDF extracts text, Claude vision handles scanned images</p>
+        </div>
+        <div class="card" style="border-color: rgba(168,85,247,0.2);">
+          <div class="card-icon">🏷️</div>
+          <h4>Categorize</h4>
+          <p>Vendor map + AI matches to chart of accounts</p>
+        </div>
+        <div class="card" style="border-color: rgba(255,184,48,0.2);">
+          <div class="card-icon">✍️</div>
+          <h4>Write Entry</h4>
+          <p>Generates valid hledger journal entries automatically</p>
+        </div>
+      </div>
+
+      <div class="vendor-strip mt-md">
+        <span class="vendor-tag">US Foods</span>
+        <span class="vendor-tag">La Colombe</span>
+        <span class="vendor-tag">Restaurant Depot</span>
+        <span class="vendor-tag">Eco-Products</span>
+        <span class="vendor-tag">Ecolab</span>
+        <span class="vendor-tag">PG&E</span>
+        <span class="vendor-tag">Gusto</span>
+        <span class="vendor-tag">Oatly</span>
+        <span class="vendor-tag">DoorDash</span>
+        <span class="vendor-tag">Uber Eats</span>
+        <span class="vendor-tag">Google Ads</span>
+        <span class="vendor-tag">Meta</span>
+        <span class="vendor-tag">Verizon</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 6: PLAIN TEXT ACCOUNTING ═══ -->
+  <div class="slide" data-slide="6">
+    <div class="bg-grid"></div>
+    <div class="flex-col gap-lg center w-full">
+      <div>
+        <span class="tag tag-amber">The Journal</span>
+        <h2 class="mt-sm">Plain text. <span class="amber glow-amber">Forever readable.</span></h2>
+      </div>
+
+      <div class="code-block" style="max-width: 800px; font-size: 0.85rem;">
+<span class="dim">; 2026.hledger — generated by BrewBooks agent</span>
+
+<span class="amber">2026-04-14</span> <span class="text">US Foods Invoice #USF-INV-2026-411884</span>
+    <span class="green">expenses:cogs:food</span>              <span class="teal">$1,487.93</span>
+    <span class="green">expenses:cogs:food:fuel-surcharge</span>   <span class="teal">$38.50</span>
+    <span class="purple">liabilities:accounts-payable</span>     <span class="red">$-1,526.43</span>
+
+<span class="amber">2026-04-14</span> <span class="text">La Colombe Coffee Invoice #LC-W-2026-09124</span>
+    <span class="green">expenses:cogs:beverage</span>           <span class="teal">$2,383.20</span>
+    <span class="purple">liabilities:accounts-payable</span>     <span class="red">$-2,383.20</span>
+
+<span class="amber">2026-04-21</span> <span class="text">DoorDash Merchant Week 17</span>
+    <span class="green">expenses:delivery:doordash</span>         <span class="teal">$892.14</span>
+    <span class="purple">liabilities:accounts-payable</span>       <span class="red">$-892.14</span></div>
+
+      <p style="max-width: 650px; font-size: 1rem;">
+        <span class="mono amber">hledger</span> format — the gold standard of plain text accounting.
+        It's just text files. <span class="bold" style="color: var(--text);">grep it. git diff it. Own it forever.</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 7: VERIFICATION ═══ -->
+  <div class="slide" data-slide="7">
+    <div class="bg-grid"></div>
+    <div class="flex-col gap-lg center w-full">
+      <div>
+        <span class="tag tag-green">Step 4</span>
+        <h2 class="mt-sm">Verified with <span class="green mono glow-green">hledger check</span></h2>
+      </div>
+
+      <div class="flex-row gap-md" style="max-width: 950px; width: 100%;">
+        <div class="card" style="flex: 1;">
+          <h4 class="green">✅ Automatic Validation</h4>
+          <div class="code-block" style="font-size: 0.82rem; margin-top: 12px; padding: 16px;">
+<span class="dim">$ hledger check -f brewbooks.hledger</span>
+
+<span class="green">✓</span> All accounts declared
+<span class="green">✓</span> All transactions balance
+<span class="green">✓</span> No parse errors
+<span class="green">✓</span> Valid date sequence
+
+<span class="dim">$ hledger bal expenses -f 2026.hledger</span>
+
+         <span class="teal">$23,847.51</span>  expenses
+          <span class="teal">$8,412.33</span>    cogs:food
+          <span class="teal">$4,726.40</span>    cogs:beverage
+          <span class="teal">$2,620.00</span>    cogs:packaging
+          <span class="teal">$1,784.28</span>    delivery
+          <span class="teal">$1,500.00</span>    rent
+          <span class="teal">$1,233.50</span>    marketing</div>
+        </div>
+        <div class="card" style="flex: 1;">
+          <h4 class="green">🔒 Git-Tracked History</h4>
+          <div class="code-block" style="font-size: 0.82rem; margin-top: 12px; padding: 16px;">
+<span class="dim">$ git log --oneline</span>
+
+<span class="amber">33a3d21</span> feat: add Check Invoices button
+<span class="amber">fa810c1</span> feat: full-page tabbed interface
+<span class="amber">4dc512b</span> feat: agentic chat to dashboard
+<span class="amber">8b31bb2</span> feat: BrewBooks dashboard
+<span class="amber">3d264cc</span> feat: process 16 invoices
+<span class="amber">9cbb76c</span> feat: initialize BrewBooks</div>
+          <p class="mt-md" style="font-size: 0.95rem;">
+            Every change tracked. Every entry auditable. Full history of who added what and when.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 8: DASHBOARD ═══ -->
+  <div class="slide" data-slide="8">
+    <div class="bg-grid"></div>
+    <div class="flex-col gap-lg center w-full">
+      <div>
+        <span class="tag tag-teal">Dashboard</span>
+        <h2 class="mt-sm">Chat with your <span class="teal glow-teal">books</span></h2>
+        <p class="mt-sm" style="max-width: 600px; margin: 0 auto;">A dark-themed dashboard with an AI assistant that knows your finances inside-out.</p>
+      </div>
+
+      <div class="card-grid cols-2">
+        <div class="card">
+          <h4 class="teal">📊 Visual Dashboard</h4>
+          <p class="mt-sm">KPI cards, expense timeline charts, category breakdowns, and transaction tables — powered by Chart.js.</p>
+          <div class="mt-md" style="display: flex; gap: 16px; flex-wrap: wrap;">
+            <div class="stat" style="text-align: left;">
+              <div class="stat-value teal" style="font-size: 1.8rem;">$23.8k</div>
+              <div class="stat-label">Total Expenses</div>
+            </div>
+            <div class="stat" style="text-align: left;">
+              <div class="stat-value amber" style="font-size: 1.8rem;">36</div>
+              <div class="stat-label">Invoices</div>
+            </div>
+            <div class="stat" style="text-align: left;">
+              <div class="stat-value purple" style="font-size: 1.8rem;">13</div>
+              <div class="stat-label">Vendors</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h4 class="teal">💬 AI Assistant</h4>
+          <p class="mt-sm">Claude-powered chat that reads your hledger journal in real-time. Ask anything about your finances.</p>
+          <div class="code-block mt-md" style="font-size: 0.8rem; padding: 14px; border-radius: 8px;">
+<span class="dim">You:</span> What's my biggest expense category?
+<span class="dim">Assistant:</span> Your COGS (food) at <span class="green">$8,412</span>
+is your largest category — 35% of total
+expenses. La Colombe and US Foods are
+your top vendors.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 9: ARCHITECTURE ═══ -->
+  <div class="slide" data-slide="9">
+    <div class="bg-grid"></div>
+    <div class="flex-col gap-lg center w-full">
+      <div>
+        <span class="tag tag-purple">Architecture</span>
+        <h2 class="mt-sm">How it all <span class="purple">fits together</span></h2>
+      </div>
+
+      <div class="code-block" style="max-width: 850px; font-size: 0.82rem; line-height: 1.8;">
+<span class="dim">┌─────────────────────────────────────────────────────┐</span>
+<span class="dim">│</span>  <span class="amber">VENDOR INVOICES</span> (email w/ PDF attachments)          <span class="dim">│</span>
+<span class="dim">└──────────────────────┬──────────────────────────────┘</span>
+                       <span class="green">▼</span>
+<span class="dim">┌──────────────────────┴──────────────────────────────┐</span>
+<span class="dim">│</span>  <span class="teal">📬 AgentMail Inbox</span>  (hermes-ishan@agentmail.to)    <span class="dim">│</span>
+<span class="dim">└──────────────────────┬──────────────────────────────┘</span>
+                       <span class="green">▼</span>
+<span class="dim">┌──────────────────────┴──────────────────────────────┐</span>
+<span class="dim">│</span>  <span class="purple">⏰ Hermes Cron</span>  (every 15 min)                      <span class="dim">│</span>
+<span class="dim">│</span>  ├─ <span class="text">Pre-check:</span> scripts/check_inbox.sh               <span class="dim">│</span>
+<span class="dim">│</span>  └─ <span class="text">Agent:</span> Download PDF → OCR → Categorize → Write  <span class="dim">│</span>
+<span class="dim">└──────────────────────┬──────────────────────────────┘</span>
+                       <span class="green">▼</span>
+<span class="dim">┌──────────────────────┴──────────────────────────────┐</span>
+<span class="dim">│</span>  <span class="green">📒 hledger Journal</span>  (plain text, git-tracked)       <span class="dim">│</span>
+<span class="dim">│</span>  ├─ brewbooks.hledger  (root include)                <span class="dim">│</span>
+<span class="dim">│</span>  ├─ accounts.hledger   (chart of accounts)           <span class="dim">│</span>
+<span class="dim">│</span>  └─ 2026.hledger       (transactions)                <span class="dim">│</span>
+<span class="dim">└──────────────────────┬──────────────────────────────┘</span>
+                       <span class="green">▼</span>
+<span class="dim">┌──────────────────────┴──────────────────────────────┐</span>
+<span class="dim">│</span>  <span class="teal">🖥️ Dashboard</span>  (Express + Chart.js + Claude Chat)    <span class="dim">│</span>
+<span class="dim">└─────────────────────────────────────────────────────┘</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 10: COMPARISON ═══ -->
+  <div class="slide" data-slide="10">
+    <div class="bg-grid"></div>
+    <div class="flex-col gap-lg center w-full">
+      <div>
+        <span class="tag tag-green">Why BrewBooks</span>
+        <h2 class="mt-sm">BrewBooks vs <span class="dim">the rest</span></h2>
+      </div>
+
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th class="green">BrewBooks</th>
+            <th>QuickBooks</th>
+            <th>Spreadsheets</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>💰 Monthly cost</td>
+            <td class="green bold">$0</td>
+            <td>$30-80</td>
+            <td>$0-12</td>
+          </tr>
+          <tr>
+            <td>🤖 Auto-processing</td>
+            <td class="check">✓ AI agent</td>
+            <td class="dim">Partial</td>
+            <td class="cross">✗ Manual</td>
+          </tr>
+          <tr>
+            <td>📍 Data location</td>
+            <td class="check">✓ Your machine</td>
+            <td class="cross">✗ Their cloud</td>
+            <td class="check">✓ Local/cloud</td>
+          </tr>
+          <tr>
+            <td>📝 Format</td>
+            <td class="check">✓ Plain text</td>
+            <td class="cross">✗ Proprietary</td>
+            <td class="dim">Binary/XML</td>
+          </tr>
+          <tr>
+            <td>🔍 Git-trackable</td>
+            <td class="check">✓ Full history</td>
+            <td class="cross">✗</td>
+            <td class="cross">✗</td>
+          </tr>
+          <tr>
+            <td>🛠️ Customizable</td>
+            <td class="check">✓ Code is yours</td>
+            <td class="dim">Limited</td>
+            <td class="check">✓ Flexible</td>
+          </tr>
+          <tr>
+            <td>💬 AI chat</td>
+            <td class="check">✓ Built-in</td>
+            <td class="dim">Add-on</td>
+            <td class="cross">✗</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 11: CTA ═══ -->
+  <div class="slide" data-slide="11">
+    <div class="bg-grid"></div>
+    <div class="bg-radial" style="background: var(--green); top: 50%; left: 50%; transform: translate(-50%, -50%); width: 800px; height: 800px;"></div>
+    <div class="flex-col gap-lg center" style="z-index: 1;">
+      <h1 style="font-size: 4.5rem; letter-spacing: -3px;">
+        Your books.<br>
+        <span class="green glow-green">Your machine.</span><br>
+        Your rules.
+      </h1>
+      <p style="font-size: 1.3rem; max-width: 600px; color: var(--text);">
+        BrewBooks is agentic accounting for the local-first era.
+        No subscriptions. No lock-in. Just an AI agent, plain text, and <span class="mono green">git push</span>.
+      </p>
+      <div class="mt-md flex-row gap-md" style="align-items: center;">
+        <div class="code-block" style="padding: 14px 24px; font-size: 1rem;">
+          <span class="green">$</span> hermes cron create <span class="amber">"process invoices"</span> <span class="teal">--every 15m</span>
+        </div>
+      </div>
+      <p class="mt-sm dim mono" style="font-size: 0.85rem;">Built with Hermes Agent · hledger · AgentMail · Claude</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav" id="nav"></div>
+<div class="slide-num" id="slideNum">1 / 12</div>
+<div class="arrow left" onclick="go(-1)">‹</div>
+<div class="arrow right" onclick="go(1)">›</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const nav = document.getElementById('nav');
+  const slideNum = document.getElementById('slideNum');
+  let current = 0;
+
+  // Build nav dots
+  slides.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goTo(i);
+    nav.appendChild(dot);
+  });
+
+  function goTo(n) {
+    if (n < 0 || n >= slides.length) return;
+    slides[current].classList.remove('active');
+    slides[current].classList.add('exit');
+    setTimeout(() => slides[current === n ? current : current].classList.remove('exit'), 500);
+    const prev = current;
+    current = n;
+    slides[current].classList.add('active');
+    setTimeout(() => slides[prev].classList.remove('exit'), 500);
+
+    // Update nav
+    document.querySelectorAll('.nav-dot').forEach((d, i) => d.classList.toggle('active', i === current));
+    slideNum.textContent = `${current + 1} / ${slides.length}`;
+  }
+
+  function go(dir) { goTo(current + dir); }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+    if (e.key === 'End') { e.preventDefault(); goTo(slides.length - 1); }
+  });
+
+  // Touch navigation
+  let touchX = 0;
+  document.addEventListener('touchstart', e => touchX = e.touches[0].clientX);
+  document.addEventListener('touchend', e => {
+    const diff = touchX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) go(diff > 0 ? 1 : -1);
+  });
+
+  // Background lines for title slide
+  const bgLines = document.getElementById('bgLines');
+  const sampleLines = [
+    'expenses:cogs:food              $1,487.93    liabilities:accounts-payable     $-1,487.93',
+    '2026-04-14 US Foods Invoice #USF-INV-2026-411884    expenses:cogs:food    $1,487.93',
+    'expenses:cogs:beverage    $2,383.20    expenses:delivery:doordash    $892.14    expenses:rent    $4,500.00',
+    'hledger check ✓    git commit -m "feat: process 16 invoices from April 2026"',
+    'curl -s -H "Authorization: Bearer $KEY" "https://api.agentmail.to/v0/inboxes/hermes-ishan/messages"',
+    'expenses:utilities:electric    $847.23    expenses:utilities:gas    $261.04    expenses:marketing:google    $615.00',
+  ];
+  sampleLines.forEach((text, i) => {
+    const span = document.createElement('span');
+    span.textContent = text;
+    span.style.top = `${12 + i * 16}%`;
+    span.style.animationDelay = `${-i * 5}s`;
+    span.style.animationDuration = `${25 + i * 3}s`;
+    bgLines.appendChild(span);
+  });
+</script>
+
+</body>
+</html>

@@ -193,3 +193,9 @@
     expenses:cogs:food                           $1206.80
     expenses:delivery:fuel-surcharge              $13.20
     liabilities:accounts-payable                -$1220.00
+
+2026-04-27 * "Eco-Products" | "Invoice #ECP-INV-2026-115802"
+    ; Compostable foodservice packaging - cups, lids, straws, clamshells, napkins
+    expenses:cogs:packaging                           $1190.00
+    expenses:shipping                                   $52.00
+    liabilities:accounts-payable                     $-1242.00
