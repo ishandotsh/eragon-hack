@@ -123,22 +123,53 @@
       text-transform: uppercase;
     }
 
-    .badge-live {
-      background: rgba(0,184,148,0.12);
+    .badge-check {
+      background: rgba(108,99,255,0.12);
+      color: var(--accent-lavender);
+      border: 1px solid rgba(108,99,255,0.2);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-check:hover {
+      background: rgba(108,99,255,0.2);
+      border-color: rgba(108,99,255,0.4);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(108,99,255,0.15);
+    }
+
+    .badge-check.checking {
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .badge-check.checking .check-icon {
+      animation: spin 1s linear infinite;
+    }
+
+    .badge-check.success {
+      background: rgba(0,184,148,0.15);
       color: var(--accent-emerald);
-      border: 1px solid rgba(0,184,148,0.2);
-      animation: pulse-glow 2s ease-in-out infinite;
+      border-color: rgba(0,184,148,0.3);
+    }
+
+    .badge-check.has-new {
+      background: rgba(244,162,97,0.15);
+      color: var(--accent-warm);
+      border-color: rgba(244,162,97,0.3);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     .badge-period {
       background: rgba(108,99,255,0.12);
       color: var(--accent-lavender);
       border: 1px solid rgba(108,99,255,0.2);
-    }
-
-    @keyframes pulse-glow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(0,184,148,0.2); }
-      50% { box-shadow: 0 0 12px 2px rgba(0,184,148,0.15); }
     }
 
     /* Tab Segmented Control */
@@ -923,7 +954,9 @@
     </div>
     <div class="header-right">
       <div class="badge badge-period">April 2026</div>
-      <div class="badge badge-live">● Live</div>
+      <button class="badge badge-check" id="checkInvoicesBtn" onclick="checkForInvoices()">
+        <span class="check-icon">📬</span> Check Invoices
+      </button>
       <div class="tab-controls">
         <button class="tab-btn active" onclick="switchTab('dashboard')" id="tab-btn-dashboard">
           <span class="tab-btn-icon">📊</span>
@@ -1463,6 +1496,67 @@
       streaming = false;
       document.getElementById('chatSend').disabled = false;
       document.getElementById('chatInput').focus();
+    }
+
+    // ============================================
+    // CHECK FOR INVOICES
+    // ============================================
+    let checkingInvoices = false;
+
+    async function checkForInvoices() {
+      if (checkingInvoices) return;
+      checkingInvoices = true;
+
+      const btn = document.getElementById('checkInvoicesBtn');
+      btn.className = 'badge badge-check checking';
+      btn.innerHTML = '<span class="check-icon">⟳</span> Checking…';
+
+      try {
+        const response = await fetch('/api/check-invoices', { method: 'POST' });
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let result = null;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const text = decoder.decode(value);
+          for (const line of text.split('\n')) {
+            if (!line.startsWith('data: ')) continue;
+            try {
+              const data = JSON.parse(line.slice(6));
+              if (data.type === 'status') {
+                btn.innerHTML = `<span class="check-icon">⟳</span> ${data.message}`;
+              } else if (data.type === 'result') {
+                result = data;
+              }
+            } catch(e) {}
+          }
+        }
+
+        if (result && result.processed > 0) {
+          btn.className = 'badge badge-check has-new';
+          btn.innerHTML = `<span class="check-icon">📥</span> ${result.processed} new invoice${result.processed > 1 ? 's' : ''}!`;
+          // Reload dashboard data
+          loadDashboard();
+        } else if (result && result.newMessages === 0) {
+          btn.className = 'badge badge-check success';
+          btn.innerHTML = '<span class="check-icon">✓</span> No new invoices';
+        } else {
+          btn.className = 'badge badge-check success';
+          btn.innerHTML = '<span class="check-icon">✓</span> Done';
+        }
+      } catch (err) {
+        btn.className = 'badge badge-check';
+        btn.innerHTML = '<span class="check-icon">⚠</span> Error';
+      }
+
+      // Reset after 4 seconds
+      setTimeout(() => {
+        btn.className = 'badge badge-check';
+        btn.innerHTML = '<span class="check-icon">📬</span> Check Invoices';
+        checkingInvoices = false;
+      }, 4000);
     }
   </script>
 </body>

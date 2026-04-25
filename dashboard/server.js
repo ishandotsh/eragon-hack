@@ -191,6 +191,221 @@ app.post('/api/chat', async (req, res) => {
   }
 });
 
+// Check for invoices endpoint — runs the full email→hledger pipeline
+app.post('/api/check-invoices', async (req, res) => {
+  const { execSync, spawn } = require('child_process');
+  const yaml = require('yaml') || null; // optional
+
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    'Connection': 'keep-alive',
+    'X-Accel-Buffering': 'no',
+  });
+
+  function send(type, data) {
+    res.write(`data: ${JSON.stringify({ type, ...data })}\n\n`);
+  }
+
+  try {
+    // Step 1: Run the inbox check script
+    send('status', { message: 'Checking inbox…' });
+    const checkOutput = execSync(
+      path.join(PROJECT_ROOT, 'scripts', 'check_inbox.sh'),
+      { encoding: 'utf8', timeout: 15000, cwd: PROJECT_ROOT }
+    );
+    const newMessages = JSON.parse(checkOutput);
+
+    if (newMessages.length === 0) {
+      send('result', { newMessages: 0, processed: 0 });
+      res.end();
+      return;
+    }
+
+    send('status', { message: `Found ${newMessages.length} new email(s)…` });
+
+    // Load vendor map
+    let vendorMap = {};
+    let defaultAccount = 'expenses:miscellaneous';
+    let payableAccount = 'liabilities:accounts-payable';
+    try {
+      const vmRaw = fs.readFileSync(path.join(PROJECT_ROOT, 'config', 'vendor_map.yaml'), 'utf8');
+      // Simple YAML parse for vendor map (key: value format)
+      const lines = vmRaw.split('\n');
+      for (const line of lines) {
+        const m = line.match(/^\s+"([^"]+)":\s+"([^"]+)"/);
+        if (m) vendorMap[m[1].toLowerCase()] = m[2];
+        const dm = line.match(/^default_account:\s+"([^"]+)"/);
+        if (dm) defaultAccount = dm[1];
+        const pm = line.match(/^payable_account:\s+"([^"]+)"/);
+        if (pm) payableAccount = pm[1];
+      }
+    } catch(e) { console.error('Failed to load vendor map:', e.message); }
+
+    const apiKey = (() => {
+      try {
+        const auth = JSON.parse(fs.readFileSync(path.join(process.env.HOME, '.hermes', 'auth.json'), 'utf8'));
+        return auth.credential_pool?.anthropic?.[0]?.access_token || '';
+      } catch(e) { return ''; }
+    })();
+
+    const agentMailKey = fs.readFileSync(
+      path.join(process.env.HOME, '.config', 'agentmail', 'api_key'), 'utf8'
+    ).trim();
+    const inbox = 'hermes-ishan@agentmail.to';
+
+    let processed = 0;
+    const processedFile = path.join(PROJECT_ROOT, 'data', 'processed_messages.json');
+    let processedIds = JSON.parse(fs.readFileSync(processedFile, 'utf8'));
+
+    for (let i = 0; i < newMessages.length; i++) {
+      const msg = newMessages[i];
+      const vendor = msg.subject.includes('from ') 
+        ? msg.subject.split('from ').pop().split(' —')[0].trim() 
+        : 'Unknown';
+      const invoiceNum = msg.subject.includes('Invoice ')
+        ? msg.subject.split('Invoice ').pop().split(' from')[0].trim()
+        : 'Unknown';
+
+      send('status', { message: `Processing ${vendor} (${i+1}/${newMessages.length})…` });
+
+      // Get full message with attachments
+      const msgEncoded = encodeURIComponent(msg.message_id);
+      const fullMsgRaw = execSync(
+        `curl -s "https://api.agentmail.to/v0/inboxes/${inbox}/messages/${msgEncoded}" -H "Authorization: Bearer ${agentMailKey}"`,
+        { encoding: 'utf8', timeout: 15000 }
+      );
+      const fullMsg = JSON.parse(fullMsgRaw);
+
+      // Check if it's an invoice
+      const body = (fullMsg.text || fullMsg.preview || '').toLowerCase();
+      const subject = (fullMsg.subject || '').toLowerCase();
+      const isInvoice = ['invoice', 'bill', 'statement', 'payment due', 'amount due'].some(
+        kw => subject.includes(kw) || body.includes(kw)
+      );
+
+      if (!isInvoice) {
+        processedIds.push(msg.message_id);
+        continue;
+      }
+
+      // Download PDF if available
+      let pdfText = '';
+      let pdfPath = null;
+      const attachments = fullMsg.attachments || [];
+
+      for (const att of attachments) {
+        if (att.content_type !== 'application/pdf') continue;
+        
+        // Get download URL
+        const attRaw = execSync(
+          `curl -s "https://api.agentmail.to/v0/inboxes/${inbox}/messages/${msgEncoded}/attachments/${att.attachment_id}" -H "Authorization: Bearer ${agentMailKey}"`,
+          { encoding: 'utf8', timeout: 15000 }
+        );
+        const attData = JSON.parse(attRaw);
+        const dlUrl = attData.download_url;
+
+        if (dlUrl) {
+          const date = msg.date.slice(0, 10);
+          const month = date.slice(0, 7);
+          const safeVendor = vendor.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+          const safeInv = invoiceNum.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+          const dir = path.join(PROJECT_ROOT, 'invoices', month);
+          fs.mkdirSync(dir, { recursive: true });
+          pdfPath = path.join(dir, `${safeVendor}_${safeInv}.pdf`);
+
+          execSync(`curl -sL "${dlUrl}" -o "${pdfPath}"`, { timeout: 15000 });
+
+          // Extract text with pymupdf
+          try {
+            pdfText = execSync(
+              `python3 -c "import pymupdf; doc=pymupdf.open('${pdfPath}'); print('\\n'.join(p.get_text() for p in doc))"`,
+              { encoding: 'utf8', timeout: 10000 }
+            );
+          } catch(e) { pdfText = ''; }
+        }
+      }
+
+      if (!pdfText && !isInvoice) {
+        processedIds.push(msg.message_id);
+        continue;
+      }
+
+      // Use Claude to parse the invoice and generate hledger entry
+      send('status', { message: `Parsing ${vendor} invoice…` });
+
+      const vendorMapStr = Object.entries(vendorMap).map(([k,v]) => `${k}: ${v}`).join('\n');
+      const parsePrompt = `Parse this invoice and return ONLY a valid hledger journal entry. No explanation, no markdown code fences, just the raw journal entry.
+
+Vendor map (match case-insensitively):
+${vendorMapStr}
+Default account: ${defaultAccount}
+Payable account: ${payableAccount}
+
+Rules:
+- Use the INVOICE DATE (not today) in YYYY-MM-DD format
+- Format: YYYY-MM-DD * "Vendor" | "Invoice #NUM"
+- 4-space indent for postings
+- $ prefix on all amounts
+- Negative amount on payable line
+- If tax is separate, add a tax line
+- If freight/surcharge, add separate line
+- Amounts must balance to zero
+- Add a comment line (starting with ;) describing what was purchased
+
+Invoice text:
+${pdfText || body}`;
+
+      try {
+        const Anthropic = require('@anthropic-ai/sdk');
+        const client = new Anthropic({ apiKey });
+        const completion = await client.messages.create({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 512,
+          messages: [{ role: 'user', content: parsePrompt }],
+        });
+
+        let entry = completion.content[0]?.text?.trim() || '';
+        // Strip markdown fences if present
+        entry = entry.replace(/^```[a-z]*\n?/gm, '').replace(/\n?```$/gm, '').trim();
+
+        if (entry && entry.match(/^\d{4}-\d{2}-\d{2}/)) {
+          // Append to journal
+          const journalPath = path.join(PROJECT_ROOT, '2026.hledger');
+          fs.appendFileSync(journalPath, '\n' + entry + '\n');
+
+          // Validate
+          try {
+            execSync(`hledger -f "${JOURNAL}" bal > /dev/null 2>&1`, { timeout: 5000 });
+            processed++;
+          } catch(e) {
+            // Validation failed — remove the bad entry
+            const journal = fs.readFileSync(journalPath, 'utf8');
+            const fixed = journal.slice(0, journal.lastIndexOf('\n' + entry));
+            fs.writeFileSync(journalPath, fixed);
+            console.error(`Validation failed for ${vendor}, entry rolled back`);
+          }
+        }
+      } catch(e) {
+        console.error(`Failed to parse invoice from ${vendor}:`, e.message);
+      }
+
+      processedIds.push(msg.message_id);
+    }
+
+    // Save processed IDs
+    fs.writeFileSync(processedFile, JSON.stringify(processedIds, null, 2));
+
+    send('result', { newMessages: newMessages.length, processed });
+    res.end();
+
+  } catch (err) {
+    console.error('[check-invoices error]', err.message);
+    send('error', { message: err.message });
+    res.end();
+  }
+});
+
 // Serve static frontend
 app.use(express.static(path.join(__dirname, 'public')));
 
