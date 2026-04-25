@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrewBooks — Cafe Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-card: #12121a;
+      --bg-card-hover: #16161f;
+      --border: #1e1e2e;
+      --border-glow: #2a2a3e;
+      --text-primary: #e8e6f0;
+      --text-secondary: #8b8a9e;
+      --text-muted: #5a5970;
+      --accent-warm: #f4a261;
+      --accent-coral: #e76f51;
+      --accent-teal: #2ec4b6;
+      --accent-blue: #6c63ff;
+      --accent-rose: #e84393;
+      --accent-emerald: #00b894;
+      --accent-amber: #fdcb6e;
+      --accent-lavender: #a29bfe;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+      --shadow-glow: 0 0 40px rgba(108,99,255,0.08);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Subtle animated gradient bg */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: 
+        radial-gradient(ellipse at 20% 0%, rgba(108,99,255,0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 100%, rgba(244,162,97,0.04) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--accent-warm), var(--accent-coral));
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 20px rgba(244,162,97,0.25);
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header h1 span {
+      font-weight: 400;
+      opacity: 0.6;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .badge-live {
+      background: rgba(0,184,148,0.12);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(0,184,148,0.2);
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+
+    .badge-period {
+      background: rgba(108,99,255,0.12);
+      color: var(--accent-lavender);
+      border: 1px solid rgba(108,99,255,0.2);
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0,184,148,0.2); }
+      50% { box-shadow: 0 0 12px 2px rgba(0,184,148,0.15); }
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      border-radius: 16px 16px 0 0;
+    }
+
+    .kpi-card:nth-child(1)::before { background: linear-gradient(90deg, var(--accent-blue), var(--accent-lavender)); }
+    .kpi-card:nth-child(2)::before { background: linear-gradient(90deg, var(--accent-coral), var(--accent-warm)); }
+    .kpi-card:nth-child(3)::before { background: linear-gradient(90deg, var(--accent-teal), var(--accent-emerald)); }
+    .kpi-card:nth-child(4)::before { background: linear-gradient(90deg, var(--accent-rose), var(--accent-lavender)); }
+
+    .kpi-card:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    /* Charts section */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: all 0.3s ease;
+    }
+
+    .chart-card:hover {
+      border-color: var(--border-glow);
+    }
+
+    .chart-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .chart-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 300px;
+    }
+
+    /* Expense breakdown bars */
+    .breakdown-section {
+      margin-bottom: 32px;
+    }
+
+    .breakdown-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    .breakdown-item {
+      display: grid;
+      grid-template-columns: 200px 1fr 100px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(30,30,46,0.6);
+      gap: 16px;
+    }
+
+    .breakdown-item:last-child { border-bottom: none; }
+
+    .breakdown-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .breakdown-bar-container {
+      height: 28px;
+      background: rgba(30,30,46,0.5);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .breakdown-bar {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+      width: 0;
+      position: relative;
+    }
+
+    .breakdown-bar::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0; bottom: 0;
+      width: 40%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06));
+    }
+
+    .breakdown-amount {
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Transactions table */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 24px 28px 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      padding: 12px 28px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr {
+      transition: background 0.15s ease;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-card-hover);
+    }
+
+    tbody td {
+      padding: 16px 28px;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(30,30,46,0.4);
+    }
+
+    .vendor-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .vendor-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .vendor-name {
+      font-weight: 600;
+    }
+
+    .vendor-invoice {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .amount-cell {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .account-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .date-cell {
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+    }
+
+    /* Category colors */
+    .cat-cogs-food { background: rgba(231,111,81,0.12); color: var(--accent-coral); }
+    .cat-cogs-beverage { background: rgba(108,99,255,0.12); color: var(--accent-lavender); }
+    .cat-cogs-packaging { background: rgba(253,203,110,0.12); color: var(--accent-amber); }
+    .cat-delivery { background: rgba(46,196,182,0.12); color: var(--accent-teal); }
+    .cat-marketing { background: rgba(232,67,147,0.12); color: var(--accent-rose); }
+    .cat-utilities { background: rgba(0,184,148,0.12); color: var(--accent-emerald); }
+    .cat-supplies { background: rgba(244,162,97,0.12); color: var(--accent-warm); }
+    .cat-payroll { background: rgba(162,155,254,0.12); color: var(--accent-lavender); }
+    .cat-other { background: rgba(139,138,158,0.12); color: var(--text-secondary); }
+
+    .vi-food { background: linear-gradient(135deg, #e76f51, #f4845f); color: white; }
+    .vi-beverage { background: linear-gradient(135deg, #6c63ff, #a29bfe); color: white; }
+    .vi-packaging { background: linear-gradient(135deg, #fdcb6e, #f9ca24); color: #333; }
+    .vi-delivery { background: linear-gradient(135deg, #2ec4b6, #00b894); color: white; }
+    .vi-marketing { background: linear-gradient(135deg, #e84393, #fd79a8); color: white; }
+    .vi-utilities { background: linear-gradient(135deg, #00b894, #55efc4); color: #333; }
+    .vi-supplies { background: linear-gradient(135deg, #f4a261, #e76f51); color: white; }
+    .vi-payroll { background: linear-gradient(135deg, #a29bfe, #6c63ff); color: white; }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 32px 0;
+      color: var(--text-muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: 16px;
+    }
+
+    .footer a {
+      color: var(--accent-lavender);
+      text-decoration: none;
+    }
+
+    /* Animations */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stagger-1 { animation-delay: 0.05s; }
+    .stagger-2 { animation-delay: 0.1s; }
+    .stagger-3 { animation-delay: 0.15s; }
+    .stagger-4 { animation-delay: 0.2s; }
+    .stagger-5 { animation-delay: 0.25s; }
+    .stagger-6 { animation-delay: 0.3s; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .header { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .breakdown-item { grid-template-columns: 1fr; gap: 8px; }
+      .container { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header fade-in">
+      <div class="header-left">
+        <div class="logo">☕</div>
+        <div>
+          <h1>BrewBooks <span>Dashboard</span></h1>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="badge badge-period">April 2026</div>
+        <div class="badge badge-live">● Live</div>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card fade-in stagger-1">
+        <div class="kpi-label">Total Expenses</div>
+        <div class="kpi-value" id="kpi-expenses">—</div>
+        <div class="kpi-sub">Across all categories</div>
+      </div>
+      <div class="kpi-card fade-in stagger-2">
+        <div class="kpi-label">Accounts Payable</div>
+        <div class="kpi-value" id="kpi-ap">—</div>
+        <div class="kpi-sub">Outstanding invoices</div>
+      </div>
+      <div class="kpi-card fade-in stagger-3">
+        <div class="kpi-label">Invoices Processed</div>
+        <div class="kpi-value" id="kpi-count">—</div>
+        <div class="kpi-sub">This month</div>
+      </div>
+      <div class="kpi-card fade-in stagger-4">
+        <div class="kpi-label">Top Category</div>
+        <div class="kpi-value" id="kpi-top" style="font-size:22px">—</div>
+        <div class="kpi-sub" id="kpi-top-sub">—</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+      <div class="chart-card fade-in stagger-3">
+        <div class="chart-title">Expense Timeline</div>
+        <div class="chart-subtitle">Transactions by date, April 2026</div>
+        <div class="chart-container">
+          <canvas id="timelineChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card fade-in stagger-4">
+        <div class="chart-title">Spend by Category</div>
+        <div class="chart-subtitle">Percentage breakdown</div>
+        <div class="chart-container">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Expense Breakdown Bars -->
+    <div class="breakdown-section fade-in stagger-5">
+      <div class="breakdown-card">
+        <div class="chart-title" style="margin-bottom:4px">Expense Breakdown</div>
+        <div class="chart-subtitle" style="margin-bottom:20px">All accounts with spend this period</div>
+        <div id="breakdown-bars"></div>
+      </div>
+    </div>
+
+    <!-- Transactions Table -->
+    <div class="table-card fade-in stagger-6">
+      <div class="table-header">
+        <div class="chart-title">Recent Transactions</div>
+        <div class="chart-subtitle">All invoice entries, sorted by date</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Vendor</th>
+            <th>Category</th>
+            <th style="text-align:right">Amount</th>
+          </tr>
+        </thead>
+        <tbody id="txn-body"></tbody>
+      </table>
+    </div>
+
+    <div class="footer">
+      ☕ BrewBooks · Powered by <a href="https://hledger.org" target="_blank">hledger</a> + <a href="https://github.com/NousResearch/hermes-agent" target="_blank">Hermes Agent</a> · Plain text accounting for BrewBooks Coffee & Bookshop
+    </div>
+  </div>
+
+  <script>
+    const COLORS = {
+      'expenses:cogs:food': { color: '#e76f51', label: 'Food (COGS)' },
+      'expenses:cogs:beverage': { color: '#6c63ff', label: 'Beverage (COGS)' },
+      'expenses:cogs:packaging': { color: '#fdcb6e', label: 'Packaging' },
+      'expenses:delivery:platforms': { color: '#2ec4b6', label: 'Delivery Fees' },
+      'expenses:marketing:advertising': { color: '#e84393', label: 'Marketing' },
+      'expenses:utilities:electric': { color: '#00b894', label: 'Electric' },
+      'expenses:utilities:gas': { color: '#55efc4', label: 'Gas' },
+      'expenses:utilities:internet': { color: '#00cec9', label: 'Internet' },
+      'expenses:supplies:cleaning': { color: '#f4a261', label: 'Cleaning' },
+      'expenses:supplies:office': { color: '#e17055', label: 'Office Supplies' },
+      'expenses:payroll:wages': { color: '#a29bfe', label: 'Payroll' },
+      'expenses:bank:fees': { color: '#636e72', label: 'Bank Fees' },
+    };
+
+    const BAR_COLORS = [
+      'linear-gradient(90deg, #6c63ff, #a29bfe)',
+      'linear-gradient(90deg, #e76f51, #f4845f)',
+      'linear-gradient(90deg, #2ec4b6, #55efc4)',
+      'linear-gradient(90deg, #fdcb6e, #f9ca24)',
+      'linear-gradient(90deg, #e84393, #fd79a8)',
+      'linear-gradient(90deg, #00b894, #55efc4)',
+      'linear-gradient(90deg, #f4a261, #e17055)',
+      'linear-gradient(90deg, #a29bfe, #6c63ff)',
+      'linear-gradient(90deg, #636e72, #b2bec3)',
+    ];
+
+    function fmt(n) {
+      return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getCategoryClass(account) {
+      if (account.includes('cogs:food')) return 'cat-cogs-food';
+      if (account.includes('cogs:beverage')) return 'cat-cogs-beverage';
+      if (account.includes('cogs:packaging')) return 'cat-cogs-packaging';
+      if (account.includes('delivery')) return 'cat-delivery';
+      if (account.includes('marketing')) return 'cat-marketing';
+      if (account.includes('utilities')) return 'cat-utilities';
+      if (account.includes('supplies')) return 'cat-supplies';
+      if (account.includes('payroll')) return 'cat-payroll';
+      return 'cat-other';
+    }
+
+    function getVendorIconClass(vendor) {
+      const v = vendor.toLowerCase();
+      if (['us foods', 'restaurant depot', 'sysco'].some(x => v.includes(x))) return 'vi-food';
+      if (['la colombe', 'oatly', 'stumptown', 'counter culture'].some(x => v.includes(x))) return 'vi-beverage';
+      if (['eco-products', 'world centric'].some(x => v.includes(x))) return 'vi-packaging';
+      if (['doordash', 'uber eats', 'grubhub'].some(x => v.includes(x))) return 'vi-delivery';
+      if (['google', 'meta', 'facebook', 'yelp'].some(x => v.includes(x))) return 'vi-marketing';
+      if (['pg&e', 'verizon', 'comcast'].some(x => v.includes(x))) return 'vi-utilities';
+      if (['ecolab', 'cintas'].some(x => v.includes(x))) return 'vi-supplies';
+      if (['gusto', 'adp'].some(x => v.includes(x))) return 'vi-payroll';
+      return 'vi-food';
+    }
+
+    function getMainAccount(postings) {
+      const expense = postings.find(p => p.account.startsWith('expenses:') && !p.account.includes(':tax') && !p.account.includes(':freight') && !p.account.includes(':fuel'));
+      return expense ? expense.account : postings[0]?.account || '';
+    }
+
+    function shortAccount(acc) {
+      return acc.replace('expenses:', '').split(':').slice(0, 2).join(':');
+    }
+
+    async function loadDashboard() {
+      const [summary, transactions] = await Promise.all([
+        fetch('/api/summary').then(r => r.json()),
+        fetch('/api/transactions').then(r => r.json())
+      ]);
+
+      // KPIs
+      animateValue('kpi-expenses', summary.totalExpenses);
+      animateValue('kpi-ap', summary.totalAP);
+      document.getElementById('kpi-count').textContent = summary.invoiceCount;
+
+      const topCat = Object.entries(summary.categories).sort((a, b) => b[1] - a[1])[0];
+      if (topCat) {
+        const info = COLORS[topCat[0]] || { label: topCat[0], color: '#888' };
+        document.getElementById('kpi-top').textContent = info.label;
+        document.getElementById('kpi-top-sub').textContent = fmt(topCat[1]);
+      }
+
+      // Timeline Chart
+      const timelineData = transactions.map(t => ({ x: t.date, y: t.total }));
+      new Chart(document.getElementById('timelineChart'), {
+        type: 'bar',
+        data: {
+          labels: transactions.map(t => t.date),
+          datasets: [{
+            data: transactions.map(t => t.total),
+            backgroundColor: transactions.map(t => {
+              const acc = getMainAccount(t.postings);
+              return (COLORS[acc]?.color || COLORS[shortAccount(acc)]?.color || '#6c63ff') + '88';
+            }),
+            borderColor: transactions.map(t => {
+              const acc = getMainAccount(t.postings);
+              return COLORS[acc]?.color || COLORS[shortAccount(acc)]?.color || '#6c63ff';
+            }),
+            borderWidth: 1,
+            borderRadius: 6,
+            borderSkipped: false,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1a1a2e',
+              titleColor: '#e8e6f0',
+              bodyColor: '#8b8a9e',
+              borderColor: '#2a2a3e',
+              borderWidth: 1,
+              cornerRadius: 10,
+              padding: 14,
+              titleFont: { family: 'Inter', weight: 600 },
+              bodyFont: { family: 'JetBrains Mono' },
+              callbacks: {
+                title: (items) => transactions[items[0].dataIndex]?.vendor || '',
+                label: (item) => ' ' + fmt(item.raw)
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#5a5970', font: { family: 'JetBrains Mono', size: 10 }, maxRotation: 45 },
+              grid: { display: false },
+              border: { color: '#1e1e2e' }
+            },
+            y: {
+              ticks: { color: '#5a5970', font: { family: 'JetBrains Mono', size: 11 }, callback: v => '$' + (v/1000).toFixed(1) + 'k' },
+              grid: { color: 'rgba(30,30,46,0.6)' },
+              border: { display: false }
+            }
+          },
+          animation: { duration: 1200, easing: 'easeOutQuart' }
+        }
+      });
+
+      // Category Doughnut
+      const catEntries = Object.entries(summary.categories).sort((a, b) => b[1] - a[1]);
+      new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: {
+          labels: catEntries.map(([k]) => COLORS[k]?.label || k.replace('expenses:', '')),
+          datasets: [{
+            data: catEntries.map(([, v]) => v),
+            backgroundColor: catEntries.map(([k]) => COLORS[k]?.color || '#636e72'),
+            borderColor: '#12121a',
+            borderWidth: 3,
+            hoverBorderColor: '#1e1e2e',
+            hoverOffset: 8,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: {
+                color: '#8b8a9e',
+                padding: 12,
+                font: { family: 'Inter', size: 12 },
+                usePointStyle: true,
+                pointStyleWidth: 10,
+              }
+            },
+            tooltip: {
+              backgroundColor: '#1a1a2e',
+              titleColor: '#e8e6f0',
+              bodyColor: '#8b8a9e',
+              borderColor: '#2a2a3e',
+              borderWidth: 1,
+              cornerRadius: 10,
+              padding: 14,
+              callbacks: {
+                label: (item) => ' ' + fmt(item.raw) + ' (' + ((item.raw / summary.totalExpenses) * 100).toFixed(1) + '%)'
+              }
+            }
+          },
+          animation: { animateRotate: true, duration: 1400, easing: 'easeOutQuart' }
+        }
+      });
+
+      // Expense Breakdown Bars
+      const maxAmount = Math.max(...summary.expenses.map(e => e.amount));
+      const barsHTML = summary.expenses
+        .filter(e => e.amount > 0)
+        .sort((a, b) => b.amount - a.amount)
+        .map((e, i) => `
+          <div class="breakdown-item">
+            <div class="breakdown-label">${e.account.replace('expenses:', '')}</div>
+            <div class="breakdown-bar-container">
+              <div class="breakdown-bar" style="background:${BAR_COLORS[i % BAR_COLORS.length]}" data-width="${(e.amount / maxAmount * 100)}"></div>
+            </div>
+            <div class="breakdown-amount">${fmt(e.amount)}</div>
+          </div>
+        `).join('');
+      document.getElementById('breakdown-bars').innerHTML = barsHTML;
+
+      // Animate bars
+      setTimeout(() => {
+        document.querySelectorAll('.breakdown-bar').forEach(bar => {
+          bar.style.width = bar.dataset.width + '%';
+        });
+      }, 100);
+
+      // Transactions Table
+      const rows = transactions.map(t => {
+        const mainAcc = getMainAccount(t.postings);
+        const iconClass = getVendorIconClass(t.vendor);
+        const catClass = getCategoryClass(mainAcc);
+        const initials = t.vendor.split(' ').map(w => w[0]).join('').slice(0, 2);
+
+        return `
+          <tr>
+            <td class="date-cell">${t.date}</td>
+            <td>
+              <div class="vendor-cell">
+                <div class="vendor-icon ${iconClass}">${initials}</div>
+                <div>
+                  <div class="vendor-name">${t.vendor}</div>
+                  <div class="vendor-invoice">${t.invoice}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="account-tag ${catClass}">${shortAccount(mainAcc)}</span></td>
+            <td class="amount-cell" style="text-align:right">${fmt(t.total)}</td>
+          </tr>
+        `;
+      }).join('');
+      document.getElementById('txn-body').innerHTML = rows;
+    }
+
+    function animateValue(id, target) {
+      const el = document.getElementById(id);
+      const duration = 1200;
+      const start = performance.now();
+      
+      function update(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        const current = target * eased;
+        el.textContent = fmt(current);
+        if (progress < 1) requestAnimationFrame(update);
+        else el.textContent = fmt(target);
+      }
+      requestAnimationFrame(update);
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
