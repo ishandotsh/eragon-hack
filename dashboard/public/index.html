@@ -28,6 +28,7 @@
       --accent-lavender: #a29bfe;
       --shadow: 0 4px 24px rgba(0,0,0,0.4);
       --shadow-glow: 0 0 40px rgba(108,99,255,0.08);
+      --header-height: 88px;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -65,9 +66,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 40px;
-      padding-bottom: 24px;
+      margin-bottom: 0;
+      padding: 20px 24px;
       border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--bg-primary);
+      z-index: 100;
+      height: var(--header-height);
     }
 
     .header-left {
@@ -133,6 +139,63 @@
     @keyframes pulse-glow {
       0%, 100% { box-shadow: 0 0 0 0 rgba(0,184,148,0.2); }
       50% { box-shadow: 0 0 12px 2px rgba(0,184,148,0.15); }
+    }
+
+    /* Tab Segmented Control */
+    .tab-controls {
+      display: flex;
+      background: rgba(30,30,46,0.5);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      padding: 8px 20px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover:not(.active) {
+      color: var(--text-primary);
+      background: rgba(108,99,255,0.08);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-lavender));
+      color: white;
+      box-shadow: 0 2px 12px rgba(108,99,255,0.35);
+    }
+
+    .tab-btn-icon {
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    /* Tab Views */
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    /* Dashboard tab gets the container styling */
+    #tab-dashboard .container {
+      padding-top: 32px;
     }
 
     /* KPI Cards */
@@ -445,74 +508,44 @@
 
     @media (max-width: 640px) {
       .kpi-grid { grid-template-columns: 1fr; }
-      .header { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .header { flex-direction: column; align-items: flex-start; gap: 16px; height: auto; }
       .breakdown-item { grid-template-columns: 1fr; gap: 8px; }
       .container { padding: 16px; }
+      .tab-btn span.tab-btn-label { display: none; }
     }
 
     /* ============================================ */
-    /* CHAT PANEL                                   */
+    /* ASSISTANT TAB - FULL PAGE CHAT               */
     /* ============================================ */
 
-    .chat-fab {
-      position: fixed;
-      bottom: 28px;
-      right: 28px;
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent-blue), var(--accent-lavender));
-      border: none;
-      color: white;
-      font-size: 26px;
-      cursor: pointer;
-      box-shadow: 0 6px 28px rgba(108,99,255,0.4);
-      z-index: 1000;
-      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .chat-fab:hover {
-      transform: scale(1.1);
-      box-shadow: 0 8px 36px rgba(108,99,255,0.55);
-    }
-
-    .chat-fab.open {
-      transform: rotate(45deg) scale(1);
-    }
-
-    .chat-panel {
-      position: fixed;
-      bottom: 100px;
-      right: 28px;
-      width: 460px;
-      height: 620px;
-      background: var(--bg-primary);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      z-index: 999;
+    #tab-assistant {
+      height: calc(100vh - var(--header-height));
       display: none;
       flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 80px rgba(108,99,255,0.08);
-      animation: chatSlideIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      align-items: center;
+      position: relative;
+      z-index: 1;
     }
 
-    .chat-panel.visible {
+    #tab-assistant.active {
       display: flex;
     }
 
-    @keyframes chatSlideIn {
-      from { opacity: 0; transform: translateY(20px) scale(0.95); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    .assistant-container {
+      width: 100%;
+      max-width: 800px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 0 16px;
     }
 
     .chat-header {
-      padding: 18px 22px;
+      padding: 20px 24px;
       background: var(--bg-card);
-      border-bottom: 1px solid var(--border);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 16px 16px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -520,32 +553,32 @@
     }
 
     .chat-header-icon {
-      width: 38px;
-      height: 38px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       background: linear-gradient(135deg, var(--accent-blue), var(--accent-lavender));
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 20px;
     }
 
     .chat-header-info h3 {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       color: var(--text-primary);
     }
 
     .chat-header-info p {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-muted);
       margin-top: 2px;
     }
 
     .chat-header-status {
       margin-left: auto;
-      width: 8px;
-      height: 8px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: var(--accent-emerald);
       box-shadow: 0 0 8px rgba(0,184,148,0.4);
@@ -554,7 +587,7 @@
     .chat-messages {
       flex: 1;
       overflow-y: auto;
-      padding: 20px;
+      padding: 24px 8px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -571,7 +604,7 @@
     }
 
     .chat-msg {
-      max-width: 88%;
+      max-width: 85%;
       animation: msgFadeIn 0.3s ease;
     }
 
@@ -589,10 +622,10 @@
     }
 
     .chat-msg-bubble {
-      padding: 12px 16px;
-      border-radius: 16px;
-      font-size: 13.5px;
-      line-height: 1.55;
+      padding: 14px 18px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.6;
     }
 
     .chat-msg.user .chat-msg-bubble {
@@ -622,7 +655,7 @@
 
     .chat-msg.assistant .chat-msg-bubble code {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 12.5px;
       background: rgba(108,99,255,0.12);
       padding: 2px 6px;
       border-radius: 4px;
@@ -641,7 +674,7 @@
     .chat-msg.assistant .chat-msg-bubble pre code {
       background: none;
       padding: 0;
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--text-secondary);
     }
 
@@ -658,7 +691,7 @@
     .chat-msg.assistant .chat-msg-bubble h1,
     .chat-msg.assistant .chat-msg-bubble h2,
     .chat-msg.assistant .chat-msg-bubble h3 {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       margin: 12px 0 6px 0;
       color: var(--text-primary);
@@ -668,7 +701,7 @@
       width: 100%;
       border-collapse: collapse;
       margin: 8px 0;
-      font-size: 12px;
+      font-size: 13px;
     }
 
     .chat-msg.assistant .chat-msg-bubble th,
@@ -691,6 +724,45 @@
       color: var(--text-muted);
       margin-bottom: 4px;
       padding: 0 4px;
+    }
+
+    /* Welcome state - centered content */
+    .chat-welcome {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 20px;
+      gap: 24px;
+    }
+
+    .chat-welcome-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-lavender));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 8px 32px rgba(108,99,255,0.3);
+    }
+
+    .chat-welcome h2 {
+      font-size: 24px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--text-primary), var(--accent-lavender));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .chat-welcome p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 400px;
+      line-height: 1.6;
     }
 
     .chat-typing {
@@ -728,14 +800,49 @@
       30% { transform: translateY(-6px); opacity: 1; }
     }
 
-    .chat-input-area {
-      padding: 16px 18px;
-      background: var(--bg-card);
-      border-top: 1px solid var(--border);
+    .chat-bottom-area {
+      flex-shrink: 0;
+      padding-bottom: 16px;
+    }
+
+    .chat-suggestions {
       display: flex;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 4px 16px;
+      justify-content: center;
+    }
+
+    .chat-suggestion {
+      padding: 10px 20px;
+      background: rgba(108,99,255,0.08);
+      border: 1px solid rgba(108,99,255,0.18);
+      border-radius: 24px;
+      font-size: 13.5px;
+      color: var(--accent-lavender);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+    }
+
+    .chat-suggestion:hover {
+      background: rgba(108,99,255,0.18);
+      border-color: rgba(108,99,255,0.35);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(108,99,255,0.15);
+    }
+
+    .chat-input-area {
+      padding: 16px 4px;
+      display: flex;
+      gap: 12px;
       align-items: flex-end;
       flex-shrink: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
     }
 
     .chat-input {
@@ -746,10 +853,10 @@
       padding: 12px 16px;
       color: var(--text-primary);
       font-family: 'Inter', sans-serif;
-      font-size: 13.5px;
+      font-size: 14px;
       outline: none;
       resize: none;
-      max-height: 100px;
+      max-height: 120px;
       line-height: 1.4;
       transition: border-color 0.2s;
     }
@@ -764,8 +871,8 @@
     }
 
     .chat-send {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
       background: linear-gradient(135deg, var(--accent-blue), var(--accent-lavender));
       border: none;
@@ -791,134 +898,184 @@
       box-shadow: none;
     }
 
-    .chat-suggestions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 0 20px 14px;
-    }
-
-    .chat-suggestion {
-      padding: 6px 12px;
-      background: rgba(108,99,255,0.08);
-      border: 1px solid rgba(108,99,255,0.15);
-      border-radius: 20px;
-      font-size: 11.5px;
-      color: var(--accent-lavender);
-      cursor: pointer;
-      transition: all 0.2s;
-      font-family: 'Inter', sans-serif;
-    }
-
-    .chat-suggestion:hover {
-      background: rgba(108,99,255,0.15);
-      border-color: rgba(108,99,255,0.3);
-      transform: translateY(-1px);
-    }
-
     @media (max-width: 640px) {
-      .chat-panel {
-        width: calc(100vw - 16px);
-        height: calc(100vh - 120px);
-        right: 8px;
-        bottom: 80px;
-        border-radius: 16px;
+      #tab-assistant {
+        height: calc(100vh - 140px);
+      }
+      .assistant-container {
+        padding: 0 8px;
+      }
+      .chat-suggestion {
+        padding: 8px 14px;
+        font-size: 12px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- Header -->
-    <div class="header fade-in">
-      <div class="header-left">
-        <div class="logo">☕</div>
-        <div>
-          <h1>BrewBooks <span>Dashboard</span></h1>
+  <!-- Sticky Header with Tabs -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">☕</div>
+      <div>
+        <h1>BrewBooks <span>Dashboard</span></h1>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="badge badge-period">April 2026</div>
+      <div class="badge badge-live">● Live</div>
+      <div class="tab-controls">
+        <button class="tab-btn active" onclick="switchTab('dashboard')" id="tab-btn-dashboard">
+          <span class="tab-btn-icon">📊</span>
+          <span class="tab-btn-label">Dashboard</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('assistant')" id="tab-btn-assistant">
+          <span class="tab-btn-icon">💬</span>
+          <span class="tab-btn-label">Assistant</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Tab -->
+  <div class="tab-view active" id="tab-dashboard">
+    <div class="container">
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card fade-in stagger-1">
+          <div class="kpi-label">Total Expenses</div>
+          <div class="kpi-value" id="kpi-expenses">—</div>
+          <div class="kpi-sub">Across all categories</div>
+        </div>
+        <div class="kpi-card fade-in stagger-2">
+          <div class="kpi-label">Accounts Payable</div>
+          <div class="kpi-value" id="kpi-ap">—</div>
+          <div class="kpi-sub">Outstanding invoices</div>
+        </div>
+        <div class="kpi-card fade-in stagger-3">
+          <div class="kpi-label">Invoices Processed</div>
+          <div class="kpi-value" id="kpi-count">—</div>
+          <div class="kpi-sub">This month</div>
+        </div>
+        <div class="kpi-card fade-in stagger-4">
+          <div class="kpi-label">Top Category</div>
+          <div class="kpi-value" id="kpi-top" style="font-size:22px">—</div>
+          <div class="kpi-sub" id="kpi-top-sub">—</div>
         </div>
       </div>
-      <div class="header-right">
-        <div class="badge badge-period">April 2026</div>
-        <div class="badge badge-live">● Live</div>
-      </div>
-    </div>
 
-    <!-- KPI Cards -->
-    <div class="kpi-grid">
-      <div class="kpi-card fade-in stagger-1">
-        <div class="kpi-label">Total Expenses</div>
-        <div class="kpi-value" id="kpi-expenses">—</div>
-        <div class="kpi-sub">Across all categories</div>
-      </div>
-      <div class="kpi-card fade-in stagger-2">
-        <div class="kpi-label">Accounts Payable</div>
-        <div class="kpi-value" id="kpi-ap">—</div>
-        <div class="kpi-sub">Outstanding invoices</div>
-      </div>
-      <div class="kpi-card fade-in stagger-3">
-        <div class="kpi-label">Invoices Processed</div>
-        <div class="kpi-value" id="kpi-count">—</div>
-        <div class="kpi-sub">This month</div>
-      </div>
-      <div class="kpi-card fade-in stagger-4">
-        <div class="kpi-label">Top Category</div>
-        <div class="kpi-value" id="kpi-top" style="font-size:22px">—</div>
-        <div class="kpi-sub" id="kpi-top-sub">—</div>
-      </div>
-    </div>
-
-    <!-- Charts -->
-    <div class="charts-grid">
-      <div class="chart-card fade-in stagger-3">
-        <div class="chart-title">Expense Timeline</div>
-        <div class="chart-subtitle">Transactions by date, April 2026</div>
-        <div class="chart-container">
-          <canvas id="timelineChart"></canvas>
+      <!-- Charts -->
+      <div class="charts-grid">
+        <div class="chart-card fade-in stagger-3">
+          <div class="chart-title">Expense Timeline</div>
+          <div class="chart-subtitle">Transactions by date, April 2026</div>
+          <div class="chart-container">
+            <canvas id="timelineChart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card fade-in stagger-4">
+          <div class="chart-title">Spend by Category</div>
+          <div class="chart-subtitle">Percentage breakdown</div>
+          <div class="chart-container">
+            <canvas id="categoryChart"></canvas>
+          </div>
         </div>
       </div>
-      <div class="chart-card fade-in stagger-4">
-        <div class="chart-title">Spend by Category</div>
-        <div class="chart-subtitle">Percentage breakdown</div>
-        <div class="chart-container">
-          <canvas id="categoryChart"></canvas>
+
+      <!-- Expense Breakdown Bars -->
+      <div class="breakdown-section fade-in stagger-5">
+        <div class="breakdown-card">
+          <div class="chart-title" style="margin-bottom:4px">Expense Breakdown</div>
+          <div class="chart-subtitle" style="margin-bottom:20px">All accounts with spend this period</div>
+          <div id="breakdown-bars"></div>
         </div>
       </div>
-    </div>
 
-    <!-- Expense Breakdown Bars -->
-    <div class="breakdown-section fade-in stagger-5">
-      <div class="breakdown-card">
-        <div class="chart-title" style="margin-bottom:4px">Expense Breakdown</div>
-        <div class="chart-subtitle" style="margin-bottom:20px">All accounts with spend this period</div>
-        <div id="breakdown-bars"></div>
+      <!-- Transactions Table -->
+      <div class="table-card fade-in stagger-6">
+        <div class="table-header">
+          <div class="chart-title">Recent Transactions</div>
+          <div class="chart-subtitle">All invoice entries, sorted by date</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Vendor</th>
+              <th>Category</th>
+              <th style="text-align:right">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="txn-body"></tbody>
+        </table>
+      </div>
+
+      <div class="footer">
+        ☕ BrewBooks · Powered by <a href="https://hledger.org" target="_blank">hledger</a> + <a href="https://github.com/NousResearch/hermes-agent" target="_blank">Hermes Agent</a> · Plain text accounting for BrewBooks Coffee & Bookshop
       </div>
     </div>
+  </div>
 
-    <!-- Transactions Table -->
-    <div class="table-card fade-in stagger-6">
-      <div class="table-header">
-        <div class="chart-title">Recent Transactions</div>
-        <div class="chart-subtitle">All invoice entries, sorted by date</div>
+  <!-- Assistant Tab -->
+  <div class="tab-view" id="tab-assistant">
+    <div class="assistant-container">
+      <div class="chat-header">
+        <div class="chat-header-icon">☕</div>
+        <div class="chat-header-info">
+          <h3>BrewBooks Assistant</h3>
+          <p>Ask anything about your finances</p>
+        </div>
+        <div class="chat-header-status"></div>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Vendor</th>
-            <th>Category</th>
-            <th style="text-align:right">Amount</th>
-          </tr>
-        </thead>
-        <tbody id="txn-body"></tbody>
-      </table>
-    </div>
 
-    <div class="footer">
-      ☕ BrewBooks · Powered by <a href="https://hledger.org" target="_blank">hledger</a> + <a href="https://github.com/NousResearch/hermes-agent" target="_blank">Hermes Agent</a> · Plain text accounting for BrewBooks Coffee & Bookshop
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-welcome" id="chatWelcome">
+          <div class="chat-welcome-icon">☕</div>
+          <h2>BrewBooks Assistant</h2>
+          <p>I can answer questions about your cafe's finances, run reports, look up vendor info, or help with budgeting. Try asking me something below!</p>
+        </div>
+      </div>
+
+      <div class="chat-bottom-area">
+        <div class="chat-suggestions" id="chatSuggestions">
+          <button class="chat-suggestion" onclick="askSuggestion(this)">What's my biggest expense?</button>
+          <button class="chat-suggestion" onclick="askSuggestion(this)">Break down COGS</button>
+          <button class="chat-suggestion" onclick="askSuggestion(this)">How much do I spend on delivery fees?</button>
+          <button class="chat-suggestion" onclick="askSuggestion(this)">Am I overpaying for oat milk?</button>
+        </div>
+
+        <div class="chat-input-area">
+          <textarea class="chat-input" id="chatInput" placeholder="Ask about your finances..." rows="1"
+            onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendChat()}"
+            oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+          <button class="chat-send" id="chatSend" onclick="sendChat()">↑</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
+    // ============================================
+    // TAB SWITCHING
+    // ============================================
+    function switchTab(tabName) {
+      // Update tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('tab-btn-' + tabName).classList.add('active');
+
+      // Update tab views
+      document.querySelectorAll('.tab-view').forEach(view => view.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+
+      // Focus chat input when switching to assistant
+      if (tabName === 'assistant') {
+        setTimeout(() => document.getElementById('chatInput').focus(), 100);
+      }
+    }
+
+    // ============================================
+    // DASHBOARD DATA & CHARTS
+    // ============================================
     const COLORS = {
       'expenses:cogs:food': { color: '#e76f51', label: 'Food (COGS)' },
       'expenses:cogs:beverage': { color: '#6c63ff', label: 'Beverage (COGS)' },
@@ -1175,59 +1332,13 @@
     }
 
     loadDashboard();
-  </script>
 
-  <!-- Chat Panel -->
-  <button class="chat-fab" id="chatFab" onclick="toggleChat()">💬</button>
-
-  <div class="chat-panel" id="chatPanel">
-    <div class="chat-header">
-      <div class="chat-header-icon">☕</div>
-      <div class="chat-header-info">
-        <h3>BrewBooks Assistant</h3>
-        <p>Ask anything about your finances</p>
-      </div>
-      <div class="chat-header-status"></div>
-    </div>
-
-    <div class="chat-messages" id="chatMessages">
-      <div class="chat-msg assistant">
-        <div class="chat-msg-bubble">
-          <p>Hey! 👋 I'm your BrewBooks assistant. I can answer questions about your cafe's finances, run reports, look up vendor info, or help with budgeting.</p>
-          <p>Try asking me something below!</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="chat-suggestions" id="chatSuggestions">
-      <button class="chat-suggestion" onclick="askSuggestion(this)">What's my biggest expense?</button>
-      <button class="chat-suggestion" onclick="askSuggestion(this)">Break down COGS</button>
-      <button class="chat-suggestion" onclick="askSuggestion(this)">How much do I spend on delivery fees?</button>
-      <button class="chat-suggestion" onclick="askSuggestion(this)">Am I overpaying for oat milk?</button>
-    </div>
-
-    <div class="chat-input-area">
-      <textarea class="chat-input" id="chatInput" placeholder="Ask about your finances..." rows="1"
-        onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendChat()}"
-        oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"></textarea>
-      <button class="chat-send" id="chatSend" onclick="sendChat()">↑</button>
-    </div>
-  </div>
-
-  <script>
+    // ============================================
+    // CHAT FUNCTIONALITY
+    // ============================================
     const chatHistory = [];
-    let chatOpen = false;
     let streaming = false;
-
-    function toggleChat() {
-      chatOpen = !chatOpen;
-      document.getElementById('chatPanel').classList.toggle('visible', chatOpen);
-      document.getElementById('chatFab').classList.toggle('open', chatOpen);
-      document.getElementById('chatFab').textContent = chatOpen ? '✕' : '💬';
-      if (chatOpen) {
-        setTimeout(() => document.getElementById('chatInput').focus(), 100);
-      }
-    }
+    let hasMessages = false;
 
     function askSuggestion(btn) {
       document.getElementById('chatInput').value = btn.textContent;
@@ -1235,6 +1346,13 @@
     }
 
     function addMessage(role, content) {
+      // Hide welcome and show messages on first interaction
+      if (!hasMessages) {
+        hasMessages = true;
+        const welcome = document.getElementById('chatWelcome');
+        if (welcome) welcome.remove();
+      }
+
       const messages = document.getElementById('chatMessages');
       const div = document.createElement('div');
       div.className = `chat-msg ${role}`;
